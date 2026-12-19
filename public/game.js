@@ -112,6 +112,35 @@ function moves() {
   if (s.roll) walk(current().at, s.roll, [current().at]);
   return ends;
 }
+function token(p) {
+  return `<b class="token" style="--player:${colors[p.id]}">${t("P", "S")}${p.id + 1}</b>`;
+}
+function sliceKey(p) {
+  return `<div class="key">${categories()
+    .map((name, i) => {
+      const owned = p.stars.includes(i);
+      return `<div class="${owned ? "owned" : ""}"><b style="background:${colors[i]}">${i + 1}</b>${name}<span aria-label="${owned ? t("Collected", "Gesammelt") : t("Missing", "Fehlt")}">${owned ? "✓" : "○"}</span></div>`;
+    })
+    .join("")}</div>`;
+}
+function score(o) {
+  const fills = colors.map(
+    (c, i) =>
+      (o.stars.includes(i) ? c : "#51497c") +
+      " " +
+      i * 60 +
+      "deg " +
+      (i + 1) * 60 +
+      "deg",
+  );
+  const earned = o.stars.map((i) => categories()[i]).join(" · ");
+  return button(
+    "score" + o.id,
+    `${token(o)}<span class="summary">${label(o)}<small>${earned || t("No slices yet", "Noch keine Stücke")}</small></span><span class="pie" style="background:conic-gradient(${fills.join(",")})"></span><strong>${o.stars.length}/6</strong> ›`,
+    "score " + (current() === o ? "active" : ""),
+    'aria-haspopup="dialog"',
+  );
+}
 function board() {
   const targets = moves();
   const tracks = spaces
@@ -130,13 +159,13 @@ function board() {
         legal = targets.has(i);
       const others = s.players.filter((o) => o !== current() && o.at === i);
       const content = here
-        ? avatar(current())
+        ? token(current())
         : station
           ? current().stars.includes(c)
             ? "✓"
             : "★"
           : c + 1;
-      return `<button class="space ${station ? "station" : ""} ${here ? "pawn" : ""} ${legal ? "legal" : ""}" data-action="move${i}" style="left:${x}%;top:${y}%;background:${colors[c]}" aria-label="${here ? label(current()) : (station ? "★ " : "") + categories()[c]}" ${legal || here ? "" : "disabled"}>${content}<div>${others.map(avatar).join("")}</div></button>`;
+      return `<button class="space ${station ? "station" : ""} ${here ? "pawn" : ""} ${legal ? "legal" : ""}" data-action="move${i}" style="left:${x}%;top:${y}%;background:${colors[c]}" aria-label="${here ? label(current()) : (station ? "★ " : "") + categories()[c]}" ${legal || here ? "" : "disabled"}>${content}<div>${others.map(token).join("")}</div></button>`;
     })
     .join("")}
  ${s.roll ? `<strong class="rolled">${s.roll}</strong>` : button("roll", "⚄<small>" + t("Roll", "Würfeln") + "</small>", "die")}</div>
@@ -147,20 +176,14 @@ function play() {
     q = banks[s.mode][s.question],
     result = s.phase === "result",
     won = s.phase === "won";
-  return `<section class="scores"><h2>Clever<em>Smart</em></h2>${s.players.map((o) => `<div class="score ${p === o ? "active" : ""}">${avatar(o)}<div>${label(o)}</div><div class="pie" style="background:conic-gradient(${colors.map((c, i) => (o.stars.includes(i) ? c : "#51497c") + " " + i * 60 + "deg " + (i + 1) * 60 + "deg").join(",")})"></div><strong>${o.stars.length}/6</strong></div>`).join("")}
+  return `<section class="scores"><h2>Clever<em>Smart</em></h2>${s.players.map(score).join("")}
 ${button("exit", t("End game", "Spiel beenden"), "exit")}</section>
-<section class="panel board"><h2>${won ? "🏆 " : ""}${label(p)}${won ? t(" wins!", " gewinnt!") : ""}</h2>
+<section class="panel board"><h2>${won ? "🏆 " : token(p) + " "}${label(p)}${won ? t(" wins!", " gewinnt!") : ""}</h2>
 ${
   won
     ? `<img src="space.svg" alt="">${primary(t("Play again", "Noch mal spielen"))}`
     : s.phase === "board"
-      ? board() +
-        `<div class="key">${categories()
-          .map(
-            (c, i) =>
-              `<div><b style="background:${colors[i]}">${p.stars.includes(i) ? "✓" : i + 1}</b>${c}</div>`,
-          )
-          .join("")}</div>`
+      ? board() + sliceKey(p)
       : `<strong class="badge" style="background:${colors[q[0]]}">${s.forSlice ? "★ " : ""}${categories()[q[0]]}</strong>
 <h2 class="question">${q[2 + s.de]}</h2><div class="answers">${s.order.map((i) => button("answer" + i, (result ? (i === 0 ? "✓ " : s.pick === i ? "✕ " : "") : "") + escapeText(q[4 + s.de][i]), result ? (i === 0 ? "right" : s.pick === i ? "wrong" : "") : "", result ? "disabled" : "")).join("")}</div>
 ${result ? `<h3>${s.pick === 0 ? (s.forSlice ? t("Correct! Slice earned!", "Richtig! Ein Tortenstück gewonnen!") : t("Correct! Roll again.", "Richtig! Würfle noch mal.")) : t("The green answer is correct.", "Die grüne Antwort ist richtig.")}</h3>${primary(p.stars.length === 6 ? t("See results", "Ergebnis") : s.pick === 0 ? t("Roll again", "Noch mal würfeln") : t("Pass to ", "Weiter an ") + label(s.players[(s.turn + 1) % s.players.length]))}` : ""}`
@@ -271,6 +294,12 @@ main.onclick = (e) => {
   let a = e.target.closest("button")?.dataset.action;
   if (!a) return;
   let i = Number(a.slice(-1));
+  if (a.startsWith("score")) {
+    const o = s.players.find((player) => player.id === i);
+    dialog.innerHTML = `<h2>${token(o)} ${label(o)}</h2><p>${t("Slices collected", "Gesammelte Stücke")} · ${o.stars.length}/6</p>${sliceKey(o)}${button("close", t("Back to game", "Zurück zum Spiel"), "primary")}`;
+    dialog.showModal();
+    return;
+  }
   if (a === "exit") {
     dialog.innerHTML =
       "<h2>" +
