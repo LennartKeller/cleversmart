@@ -103,6 +103,32 @@ for(let c=0;c<6;c++)for(let d=0;d<4;d++){
 }
 s.germany=false;
 
+// Verify Mode 2 (World Tour) and multi-sheet picture rendering.
+reset();
+tap("mode2");
+assert.equal(s.mode, 2);
+assert.equal(categories()[0], "Food & Cuisine");
+s.de = 1;
+assert.equal(categories()[0], "Küche & Essen");
+s.de = 0;
+tap("next");
+for (let c=0;c<6;c++) {
+  for (let d=0;d<4;d++) {
+    s.level=d;
+    ask(c);
+    assert.equal(card()[0],c);
+    assert.equal(card()[1],d);
+    assert(picture().includes("cards3.jpg"));
+    assert.equal(illustrations[2][s.question],24+c);
+  }
+}
+reset();
+tap("mode0");
+tap("next");
+const pic0 = banks[0].findIndex((_, i) => illustrations[0][i] === 12);
+s.question = pic0;
+assert(picture().includes("cards2.jpg"));
+
 // Every playable row must appear exactly once per cycle in its own deck.
 for (const [mode, bank] of banks.entries()) {
   for (let level = 0; level < 4; level++) {

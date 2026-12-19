@@ -148,6 +148,14 @@ function explanation() {
 function picture() {
   const tile = illustrations[s.mode][s.question];
   if (tile === undefined) return "";
+  if (tile >= 12) {
+    const sheet = tile >= 24 ? "cards3.jpg" : "cards2.jpg";
+    const idx = tile >= 24 ? tile - 24 : tile - 12;
+    const rows = tile >= 24 ? 2 : 4;
+    const col = idx % 3,
+      row = Math.floor(idx / 3);
+    return `<div class="art" style="aspect-ratio:1/1"><div class="tile" role="img" aria-label="${t("Picture question", "Bilderfrage")}" style="background-image:url(${sheet});background-size:300% ${rows * 100}%;background-position:${(col * 100) / 2}% ${(row * 100) / (rows - 1)}%"></div></div>`;
+  }
   const row = Math.floor(tile / 4);
   // Atlas bands have different heights. Position each crop relative to the remaining image height.
   const height = [341, 307, 376][row],

@@ -11,7 +11,7 @@ const { notes, illustrations, germanCards } = runInNewContext(
 );
 const normalize = (text) =>
   text.normalize("NFC").trim().replace(/\s+/gu, " ").toLowerCase();
-assert.equal(banks.length, 2);
+assert.equal(banks.length, 3);
 for (const [mode, bank] of banks.entries()) {
   const prompts = [new Set(), new Set()];
   const counts = Array.from({ length: 6 }, () => [0, 0, 0, 0]);
@@ -69,9 +69,19 @@ for (const [mode, bank] of banks.entries()) {
       const matches = bank.flatMap(([cat, level], i) =>
         cat === c && level === d ? [i] : [],
       );
-      assert(matches.some((i) => illustrations[mode][i] === mode * 6 + c));
+      if (mode < 2) {
+        assert(matches.some((i) => illustrations[mode][i] === mode * 6 + c));
+        assert(
+          matches.some((i) => illustrations[mode][i] === 12 + mode * 6 + c),
+        );
+      } else {
+        assert(matches.some((i) => illustrations[mode][i] === 24 + c));
+      }
       if (!mode) assert(matches.some((i) => germanCards.has(i)));
     }
+}
+for (const sheet of ["cards.png", "cards2.jpg", "cards3.jpg"]) {
+  assert(readFileSync("public/" + sheet).length > 0, "Empty image sheet: " + sheet);
 }
 cpSync("public", "dist", { recursive: true });
 const files = readdirSync("public");

@@ -17,7 +17,7 @@ let s = JSON.parse(localStorage.getItem("clever-v1")) || {
 };
 // Rebuild medicine decks after regrading. Existing question indices stay valid.
 if (!s.regraded) {
-  if (s.mode && s.level) s.decks = colors.map(() => []);
+  if (s.mode === 1 && s.level) s.decks = colors.map(() => []);
   s.regraded = true;
 }
 if (s.phase === "wheel") s.phase = "board";
@@ -35,15 +35,20 @@ const escapeText = (str) =>
     .replaceAll('"', "&quot;");
 const label = (p) => escapeText(name(p));
 const categories = () =>
-  (s.mode
+  (s.mode === 2
     ? t(
-        "Anatomy|Senses|Heart & blood|Microbes|Nutrition|Medical history",
-        "Anatomie|Sinne|Herz & Blut|Mikroben|Ernährung|Medizingeschichte",
+        "Food & Cuisine|Drinks & Sweets|Landmarks|Traditions|Architecture|Everyday Culture",
+        "Küche & Essen|Getränke & Süßes|Wahrzeichen|Bräuche & Feste|Architektur|Alltagskultur",
       )
-    : t(
-        "Geography|History|Arts & Literature|Science & Nature|Sports & Leisure|Entertainment",
-        "Erdkunde|Geschichte|Kunst & Literatur|Wissen & Natur|Sport & Freizeit|Unterhaltung",
-      )
+    : s.mode
+      ? t(
+          "Anatomy|Senses|Heart & blood|Microbes|Nutrition|Medical history",
+          "Anatomie|Sinne|Herz & Blut|Mikroben|Ernährung|Medizingeschichte",
+        )
+      : t(
+          "Geography|History|Arts & Literature|Science & Nature|Sports & Leisure|Entertainment",
+          "Erdkunde|Geschichte|Kunst & Literatur|Wissen & Natur|Sport & Freizeit|Unterhaltung",
+        )
   ).split("|");
 const save = () => localStorage.setItem("clever-v1", JSON.stringify(s));
 const current = () => s.players[s.turn];
@@ -52,8 +57,22 @@ const avatar = (p) =>
 const button = (action, text, classes = "", attrs = "") =>
   `<button data-action="${action}" class="${classes}" ${attrs}>${text}</button>`;
 const primary = (text) => button("next", text + " <span>→</span>", "primary");
-const modes = () => [t("Classic", "Klassisch"), "Lea’s Mode"];
+const modes = () => [
+  t("Classic", "Klassisch"),
+  "Lea’s Mode",
+  t("World Tour", "Weltreise"),
+];
 function setup() {
+  const modeMeta = [
+    [
+      "🌍",
+      s.germany
+        ? t("Germany", "Deutschland")
+        : t("General trivia", "Allgemeinwissen"),
+    ],
+    ["🩺", t("Medicine", "Medizin")],
+    ["🧭", t("Food & travel", "Essen & Reisen")],
+  ];
   return `<section class="hero"><h1>Clever<br><em>Smart</em></h1><p>${t("Pass & play trivia", "Quiz zum Weiterreichen")}</p><img src="space.svg" alt=""></section>
 <section class="panel"><div class="setuphead"><h2>${t("New game", "Neues Spiel")}</h2>${button("options", "⚙ " + t("Options", "Optionen"), "soft")}</div>
 <div class="row duration">${button("full", t("Full · 6 slices", "Lang · 6 Stücke"), "", `aria-pressed="${!s.quick}"`)}${button("quick", t("Quick · 3 slices", "Kurz · 3 Stücke"), "", `aria-pressed="${!!s.quick}"`)}</div>
@@ -62,7 +81,7 @@ function setup() {
     .map((m, i) =>
       button(
         "mode" + i,
-        `<b>${i ? "🩺" : "🌍"}</b><strong>${m}<small>${i ? t("Medicine", "Medizin") : s.germany ? t("Germany", "Deutschland") : t("General trivia", "Allgemeinwissen")}</small></strong>`,
+        `<b>${modeMeta[i][0]}</b><strong>${m}<small>${modeMeta[i][1]}</small></strong>`,
         "mode",
         `aria-pressed="${s.mode === i}"`,
       ),
