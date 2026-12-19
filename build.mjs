@@ -5,18 +5,37 @@ import assert from "node:assert/strict";
 const banks = runInNewContext(
   readFileSync("public/questions.js", "utf8") + ";banks",
 );
+const { notes, illustrations, germanCards } = runInNewContext(
+  readFileSync("public/notes.js", "utf8") +
+    ";({notes,illustrations,germanCards})",
+);
 const normalize = (text) =>
   text.normalize("NFC").trim().replace(/\s+/gu, " ").toLowerCase();
 assert.equal(banks.length, 2);
 for (const [mode, bank] of banks.entries()) {
   const prompts = [new Set(), new Set()];
-  const counts = Array.from({ length: 6 }, () => [0, 0, 0]);
+  const counts = Array.from({ length: 6 }, () =>
+    mode ? [0, 0, 0, 0] : [0, 0, 0],
+  );
   for (const [index, row] of bank.entries()) {
     const where = "Bank " + mode + ", row " + index;
     assert.equal(row.length, 6, where);
     const [category, difficulty] = row;
     assert(Number.isInteger(category) && category >= 0 && category < 6, where);
-    assert([-1, 0, 1, 2].includes(difficulty), where);
+    assert(
+      Number.isInteger(difficulty) &&
+        difficulty >= -1 &&
+        difficulty < counts[category].length,
+      where,
+    );
+    if (difficulty >= 0) {
+      const fact = notes[mode][index];
+      assert(
+        fact?.length === 2 &&
+          fact.every((x) => typeof x === "string" && x.trim()),
+        where + " needs two explanations",
+      );
+    }
     if (difficulty >= 0) counts[category][difficulty]++;
     for (const language of [0, 1]) {
       const question = row[2 + language],
@@ -45,6 +64,16 @@ for (const [mode, bank] of banks.entries()) {
     "playable questions:",
     counts.flat().reduce((a, b) => a + b, 0),
   );
+}
+for (const [mode, bank] of banks.entries()) {
+  for (let c = 0; c < 6; c++)
+    for (let d = 0; d < (mode ? 4 : 3); d++) {
+      const matches = bank.flatMap(([cat, level], i) =>
+        cat === c && level === d ? [i] : [],
+      );
+      assert(matches.some((i) => illustrations[mode][i] === mode * 6 + c));
+      if (!mode) assert(matches.some((i) => germanCards.has(i)));
+    }
 }
 cpSync("public", "dist", { recursive: true });
 const files = readdirSync("public");

@@ -26,7 +26,8 @@ function player(id) {
   return { id, name: "", stars: [] };
 }
 const t = (en, de) => (s.de ? de : en);
-const name = (p) => p.name.trim() || t("Player ", "Spieler ") + (p.id + 1);
+const name = (p) =>
+  p.name.trim() || (s.teams ? "Team " : t("Player ", "Spieler ")) + (p.id + 1);
 const escapeText = (str) =>
   str
     .replaceAll("&", "&amp;")
@@ -46,29 +47,40 @@ const categories = () =>
   ).split("|");
 const save = () => localStorage.setItem("clever-v1", JSON.stringify(s));
 const current = () => s.players[s.turn];
-const avatar = (p) => `<i style="background:${colors[p.id]}"></i>`;
+const avatar = (p) =>
+  p.face ? faces[p.face - 1] : `<i style="background:${colors[p.id]}"></i>`;
 const button = (action, text, classes = "", attrs = "") =>
   `<button data-action="${action}" class="${classes}" ${attrs}>${text}</button>`;
 const primary = (text) => button("next", text + " <span>→</span>", "primary");
 const modes = () => [t("Classic", "Klassisch"), "Lea’s Mode"];
 function setup() {
   return `<section class="hero"><h1>Clever<br><em>Smart</em></h1><p>${t("Pass & play trivia", "Quiz zum Weiterreichen")}</p><img src="space.svg" alt=""></section>
-<section class="panel"><h2>${t("New game", "Neues Spiel")}</h2>
+<section class="panel"><div class="setuphead"><h2>${t("New game", "Neues Spiel")}</h2>${button("options", "⚙ " + t("Options", "Optionen"), "soft")}</div>
+<div class="row duration">${button("full", t("Full · 6 slices", "Lang · 6 Stücke"), "", `aria-pressed="${!s.quick}"`)}${button("quick", t("Quick · 3 slices", "Kurz · 3 Stücke"), "", `aria-pressed="${!!s.quick}"`)}</div>
 <h3>${t("Game mode", "Spielmodus")}</h3>
 <div class="row">${modes()
     .map((m, i) =>
       button(
         "mode" + i,
-        `<b>${i ? "🩺" : "🌍"}</b><strong>${m}<small>${i ? t("Medicine", "Medizin") : t("General trivia", "Allgemeinwissen")}</small></strong>`,
+        `<b>${i ? "🩺" : "🌍"}</b><strong>${m}<small>${i ? t("Medicine", "Medizin") : s.germany ? t("Germany", "Deutschland") : t("General trivia", "Allgemeinwissen")}</small></strong>`,
         "mode",
         `aria-pressed="${s.mode === i}"`,
       ),
     )
     .join("")}</div>
-<h3>${t("Difficulty", "Schwierigkeit")}</h3><div class="row">${[t("Easy", "Leicht"), t("Medium", "Mittel"), t("Hard", "Schwer")].map((l, i) => button("level" + i, `<small>${"★".repeat(i + 1)}</small>${l}`, "level", `aria-pressed="${s.level === i}"`)).join("")}</div>
-<h3>${t("Players", "Spieler")} <sub>${s.players.length}/6</sub></h3>
-<div class="players">${s.players.map((p, i) => `<div class="person"><button class="grip" data-index="${i}" aria-label="${t("Move down", "Nach unten")}">⠿</button>${avatar(p)}<input maxlength="18" aria-label="${t("Name", "Name")} ${i + 1}" placeholder="${label({ ...p, name: "" })}" value="${escapeText(p.name)}">${s.players.length > 2 ? button("remove" + i, "×", "remove", 'aria-label="' + t("Remove", "Entfernen") + '"') : ""}</div>`).join("")}</div>
-${s.players.length < 6 ? button("add", "＋ " + t("Add player", "Spieler hinzufügen"), "add") : ""}
+<h3>${t("Difficulty", "Schwierigkeit")}</h3><div class="row">${levels()
+    .map((l, i) =>
+      button(
+        "level" + i,
+        `<small>${"★".repeat(i + 1)}</small>${l}`,
+        "level",
+        `aria-pressed="${s.level === i}"`,
+      ),
+    )
+    .join("")}</div>
+<h3>${s.teams ? "Teams" : t("Players", "Spieler")} <sub>${s.players.length}/6</sub></h3>
+<div class="players">${s.players.map((p, i) => `<div class="person"><button class="grip" data-index="${i}" aria-label="${t("Move down", "Nach unten")}">⠿</button>${button("profile" + i, avatar(p), "avatar", 'aria-label="' + t("Edit piece", "Figur ändern") + ' "')}<input maxlength="18" aria-label="${t("Name", "Name")} ${i + 1}" placeholder="${label({ ...p, name: "" })}" value="${escapeText(p.name)}">${button("profile" + i, levels()[difficulty(p)] + " ▾", "soft")}${s.players.length > 2 ? button("remove" + i, "×", "remove", 'aria-label="' + t("Remove", "Entfernen") + '"') : ""}</div>`).join("")}</div>
+${s.players.length < 6 ? button("add", "＋ " + (s.teams ? t("Add team", "Team hinzufügen") : t("Add player", "Spieler hinzufügen")), "add") : ""}
 ${primary(t("Start game", "Spiel starten"))}</section>`;
 }
 function shuffle(a) {
@@ -128,7 +140,7 @@ function moves() {
   return paths;
 }
 function token(p) {
-  return `<b class="token" style="--player:${colors[p.id]}">${t("P", "S")}${p.id + 1}</b>`;
+  return `<b class="token" style="--player:${colors[p.id]}">${p.face ? faces[p.face - 1] : (s.teams ? "T" : t("P", "S")) + (p.id + 1)}</b>`;
 }
 function sliceKey(p) {
   return `<div class="key">${categories()
@@ -151,7 +163,7 @@ function score(o) {
   const earned = o.stars.map((i) => categories()[i]).join(" · ");
   return button(
     "score" + o.id,
-    `${token(o)}<span class="summary">${label(o)}<small>${earned || t("No slices yet", "Noch keine Stücke")}</small></span><span class="pie" style="background:conic-gradient(${fills.join(",")})"></span><strong>${o.stars.length}/6</strong> ›`,
+    `${token(o)}<span class="summary">${label(o)}<small>${earned || t("No slices yet", "Noch keine Stücke")}</small></span><span class="pie" style="background:conic-gradient(${fills.join(",")})"></span><strong>${o.stars.length}/${goal()}</strong> ›`,
     "score " + (current() === o ? "active" : ""),
     'aria-haspopup="dialog"',
   );
@@ -183,7 +195,7 @@ function board() {
         "Tap a destination or drag your piece",
         "Ziel antippen oder Figur ziehen",
       )
-    : current().stars.length === 6
+    : current().stars.length >= goal()
       ? t("Reach the center for the final", "Zum Finale in die Mitte")
       : spaces[current().at].bonus
         ? t("Bonus roll!", "Bonuswurf!")
@@ -191,7 +203,7 @@ function board() {
   const controls = path.length
     ? button("confirm", s.roll + " · " + destination(preview) + " →", "rollbar")
     : s.roll
-      ? `<strong>${s.roll} · ${prompt}</strong>`
+      ? `<strong><span class="dieface">${"⚀⚁⚂⚃⚄⚅"[s.roll - 1]}</span> ${s.roll} · ${prompt}</strong>${s.jokers && !current().rerolled ? button("reroll", "↻", "soft", 'aria-label="' + t("Reroll", "Neuwurf") + '"') : ""}`
       : button("roll", "⚄ " + t("Roll", "Würfeln"), "rollbar") +
         `<span>${prompt}</span>`;
   return `<div class="orbit"><svg viewBox="0 0 100 100">${tracks}<polyline points="${route}" fill="none" stroke="#ffdf53" stroke-width="2.5" class="path"/></svg>${spaces
@@ -233,7 +245,7 @@ function chooseCategory() {
 }
 function play() {
   let p = current(),
-    q = banks[s.mode][s.question],
+    q = card(),
     result = s.phase === "result",
     won = s.phase === "won";
   return `<section class="scores"><h2>Clever<em>Smart</em></h2>${s.players.map(score).join("")}
@@ -241,14 +253,28 @@ ${button("exit", t("End game", "Spiel beenden"), "exit")}</section>
 <section class="panel board"><h2>${won ? "🏆 " : token(p) + " "}${label(p)}${won ? t(" wins!", " gewinnt!") : ""}</h2>
 ${
   won
-    ? `<img src="space.svg" alt="">${primary(t("Play again", "Noch mal spielen"))}`
+    ? `<img class="victory" src="space.svg" alt="">${results()}${primary(t("Play again", "Noch mal spielen"))}`
     : s.phase === "choose"
       ? chooseCategory()
       : s.phase === "board"
         ? board() + sliceKey(p)
         : `<strong class="badge" style="background:${colors[q[0]]}">${s.forSlice ? "★ " : ""}${categories()[q[0]]}</strong>
-<h2 class="question">${q[2 + s.de]}</h2><div class="answers">${s.order.map((i) => button("answer" + i, (result ? (i === 0 ? "✓ " : s.pick === i ? "✕ " : "") : "") + escapeText(q[4 + s.de][i]), result ? (i === 0 ? "right" : s.pick === i ? "wrong" : "") : "", result ? "disabled" : "")).join("")}</div>
-${result ? `<h3>${s.final && !s.pick ? t("You won!", "Gewonnen!") : s.pick === 0 ? (s.forSlice ? t("Correct! Slice earned!", "Richtig! Ein Tortenstück gewonnen!") : t("Correct! Roll again.", "Richtig! Würfle noch mal.")) : t("The green answer is correct.", "Die grüne Antwort ist richtig.")}</h3>${primary(s.final && s.pick === 0 ? t("See results", "Ergebnis") : s.pick === 0 ? t("Roll again", "Noch mal würfeln") : t("Pass to ", "Weiter an ") + label(s.players[(s.turn + 1) % s.players.length]))}` : ""}`
+${!result && s.deadline ? "<time></time>" : ""}
+${picture()}<h2 class="question">${escapeText(q[2 + s.de])}</h2><div class="answers">${s.order
+            .filter((i) => result || !s.hidden?.includes(i))
+            .map((i) =>
+              button(
+                "answer" + i,
+                (result ? (i === 0 ? "✓ " : s.pick === i ? "✕ " : "") : "") +
+                  escapeText(q[4 + s.de][i]),
+                result ? (i === 0 ? "right" : s.pick === i ? "wrong" : "") : "",
+                result ? "disabled" : "",
+              ),
+            )
+            .join("")}</div>
+${!result && s.jokers && !p.half ? button("half", "50:50", "soft lifeline") : ""}
+${!result && s.jokers && !p.swapped && !s.final && !s.forSlice ? button("swap", t("Change category", "Kategorie wechseln"), "soft lifeline") : ""}
+${result ? `<h3>${s.final && !s.pick ? t("You won!", "Gewonnen!") : s.pick === 0 ? (s.forSlice ? t("Correct! Slice earned!", "Richtig! Ein Tortenstück gewonnen!") : t("Correct! Roll again.", "Richtig! Würfle noch mal.")) : s.pick === 4 ? t("Time is up!", "Zeit abgelaufen!") : t("The green answer is correct.", "Die grüne Antwort ist richtig.")}</h3>${explanation()}${primary(s.final && s.pick === 0 ? t("See results", "Ergebnis") : s.pick === 0 ? t("Roll again", "Noch mal würfeln") : t("Pass to ", "Weiter an ") + label(s.players[(s.turn + 1) % s.players.length]))}` : ""}`
 }
 </section>`;
 }
@@ -260,6 +286,7 @@ function render() {
   );
   main.className = s.phase === "setup" ? "" : "playing";
   main.innerHTML = s.phase === "setup" ? setup() : play();
+  countdown();
   if (s.phase === "board") bindBoard();
   if (s.phase === "setup") bindPlayers();
 }
@@ -338,13 +365,22 @@ function selectMove(i) {
   render();
 }
 function move(i) {
+  if (busy) return;
+  const path = moves().get(i);
+  if (!path) return;
   preview = null;
-  if (!moves().has(i)) return;
+  if (motion()) return animateMove(path).then(() => landOn(i));
+  landOn(i);
+}
+function landOn(i) {
   current().at = i;
   s.roll = 0;
   const c = spaces[i].category;
-  s.forSlice = spaces[i].station && !current().stars.includes(c);
-  s.final = i === hub && current().stars.length === 6;
+  s.forSlice =
+    current().stars.length < goal() &&
+    spaces[i].station &&
+    !current().stars.includes(c);
+  s.final = i === hub && current().stars.length >= goal();
   if (i === hub) {
     s.phase = "choose";
     return render();
@@ -353,20 +389,37 @@ function move(i) {
   ask(c);
 }
 function ask(c) {
-  let deck = s.decks[c];
-  if (!deck.length) {
-    deck = s.decks[c] = shuffle(
-      banks[s.mode].flatMap(([cat, d], i) =>
-        cat === c && d === s.level ? [i] : [],
-      ),
-    );
-    if (deck.at(-1) === s.last[c]) deck.unshift(deck.pop());
-  }
-  s.question = s.last[c] = deck.pop();
+  const level = difficulty(current());
+  const key = [s.mode, level, c, s.mode === 0 && s.germany ? "de" : "all"].join(
+    "-",
+  );
+  const decks = (s.piles ??= {});
+  const history = (s.history ??= {});
+  if (!decks[key]?.length) decks[key] = buildDeck(c, level, key);
+  s.question = decks[key].pop();
+  history[key] = [
+    s.question,
+    ...(history[key] || []).filter((i) => i !== s.question),
+  ].slice(0, 40);
+  s.deadline = s.seconds ? Date.now() + s.seconds * 1000 : 0;
+  s.hidden = [];
   s.order = shuffle([0, 1, 2, 3]);
   s.phase = "question";
 
   render();
+}
+function answer(i) {
+  if (s.phase !== "question") return;
+  if (s.deadline && Date.now() >= s.deadline) i = 4;
+  const p = current(),
+    c = card()[0];
+  s.pick = i;
+  s.deadline = 0;
+  record(p, c, i === 0);
+  if (!i && s.forSlice) p.stars.push(c);
+  if (!i && (s.forSlice || s.final)) celebrate();
+  if (s.sound) tone(!i ? 784 : 164, 0.35);
+  s.phase = "result";
 }
 function reset() {
   preview = null;
@@ -379,13 +432,44 @@ function reset() {
   s.phase = "setup";
   render();
 }
+let editing;
 main.onclick = (e) => {
+  if (busy) return;
   let a = e.target.closest("button")?.dataset.action;
   if (!a) return;
   let i = Number(a.slice(-1));
+  if (a === "quick" || a === "full") s.quick = a === "quick";
+  if (a === "options" || a.startsWith("profile")) {
+    editing = s.players[i];
+    dialog.innerHTML = a === "options" ? settings() : profile(editing);
+    dialog.showModal();
+    return;
+  }
+  if (
+    a === "swap" &&
+    s.phase === "question" &&
+    !s.final &&
+    !s.forSlice &&
+    !current().swapped
+  ) {
+    current().swapped = true;
+    s.deadline = 0;
+    s.phase = "choose";
+    return render();
+  }
+  if (a === "half" && s.phase === "question" && !current().half) {
+    current().half = true;
+    s.hidden = shuffle([1, 2, 3]).slice(0, 2);
+  }
+  if (a === "reroll" && s.roll && !current().rerolled) {
+    current().rerolled = true;
+    s.roll = 0;
+    preview = null;
+    a = "roll";
+  }
   if (a.startsWith("score")) {
     const o = s.players.find((player) => player.id === i);
-    dialog.innerHTML = `<h2>${token(o)} ${label(o)}</h2><p>${t("Slices collected", "Gesammelte Stücke")} · ${o.stars.length}/6</p>${sliceKey(o)}${button("close", t("Back to game", "Zurück zum Spiel"), "primary")}`;
+    dialog.innerHTML = `<h2>${token(o)} ${label(o)}</h2><p>${t("Slices collected", "Gesammelte Stücke")} · ${o.stars.length}/${goal()}</p>${sliceKey(o)}${button("close", t("Back to game", "Zurück zum Spiel"), "primary")}`;
     dialog.showModal();
     return;
   }
@@ -399,11 +483,21 @@ main.onclick = (e) => {
     dialog.showModal();
     return;
   }
-  if (a === "roll" && !s.roll) s.roll = 1 + Math.floor(Math.random() * 6);
+  if (a === "roll" && !s.roll) {
+    s.roll = 1 + Math.floor(Math.random() * 6);
+    if (s.sound) tone(330);
+    if (motion()) return rollDie(s.roll);
+  }
   if (a === "confirm") return move(preview);
   if (a.startsWith("choose") && s.phase === "choose") return ask(i);
   if (a.startsWith("move")) return selectMove(Number(a.slice(4)));
-  if (a.startsWith("mode")) s.mode = i;
+  if (a.startsWith("mode")) {
+    s.mode = i;
+    if (!i) {
+      s.level = Math.min(2, s.level);
+      for (const p of s.players) if (p.level === 3) delete p.level;
+    }
+  }
   if (a.startsWith("level")) s.level = i;
   if (a.startsWith("remove")) s.players.splice(i, 1);
   if (a === "add")
@@ -411,19 +505,25 @@ main.onclick = (e) => {
       player(colors.findIndex((_, id) => !s.players.some((p) => p.id === id))),
     );
   if (a.startsWith("answer") && s.phase === "question") {
-    s.pick = i;
-    if (!i && s.forSlice) current().stars.push(banks[s.mode][s.question][0]);
-    s.phase = "result";
+    answer(i);
   }
   if (a === "next") {
     if (s.phase === "won") return reset();
-    if (s.phase === "setup") s.players.forEach((p, i) => (p.at = hub));
+    if (s.phase === "setup")
+      s.players.forEach((p) =>
+        Object.assign(p, {
+          at: hub,
+          half: false,
+          rerolled: false,
+          swapped: false,
+          stats: emptyStats(),
+        }),
+      );
     if (s.phase === "setup")
       Object.assign(s, {
         turn: 0,
         phase: "board",
-        decks: colors.map(() => []),
-        last: [],
+        piles: {},
       });
     else if (s.final && s.pick === 0) s.phase = "won";
     else {
@@ -434,7 +534,7 @@ main.onclick = (e) => {
   render();
 };
 lang.onpointerup = lang.onclick = (e) => {
-  if (e.target.matches("button")) {
+  if (!busy && e.target.matches("button")) {
     const next = Number(e.target.textContent === "DE");
     if (s.de === next) return;
     s.de = next;
@@ -442,14 +542,40 @@ lang.onpointerup = lang.onclick = (e) => {
   }
 };
 help.onclick = () => {
-  dialog.innerHTML = `<h2>${t("How to play", "Spielregeln")}</h2><p>${t("Enter 2–6 names. Drag the dots to change turn order. Choose Classic for general knowledge or Lea’s Mode for medicine.", "Gebt 2–6 Namen ein. Zieht an den Punkten, um die Reihenfolge zu ändern. Wählt Klassisch für Allgemeinwissen oder Lea’s Mode für Medizin.")}</p><p>${t("Roll the die. Tap a lit space or drag your piece to preview the full roll, then confirm. ↻ gives a bonus roll. At the center you choose a category. Only ★ stations award slices. Answer correctly there to collect that color. Any correct answer lets you roll again. After a miss, pass the iPad. With six slices, land exactly on the center. The other players pick your final category. Answer correctly to win!", "Würfelt, tippt auf ein helles Feld oder zieht die Figur dorthin und bestätigt den Weg. ↻ gibt einen Bonuswurf. In der Mitte wählt ihr die Kategorie. Nur auf ★ gibt es für die richtige Antwort ein Tortenstück der jeweiligen Farbe. Nach jeder richtigen Antwort würfelt ihr erneut. Bei einer falschen Antwort gebt ihr das iPad weiter. Mit sechs Farben müsst ihr genau in der Mitte landen. Die anderen wählen die Kategorie der Finalfrage. Wer sie richtig beantwortet, gewinnt!")}</p><p>${categories().join(" · ")}</p>${button("close", "OK", "primary")}`;
+  if (busy) return;
+  dialog.innerHTML = `<h2>${t("How to play", "Spielregeln")}</h2><p>${t("Enter 2–6 names. Drag the dots to change turn order. Tap a player’s icon to change their piece or difficulty. Options include teams, a timer and one use of each joker per player. Category swaps apply to ordinary questions only.", "Gebt 2–6 Namen ein. Zieht an den Punkten, um die Reihenfolge zu ändern. Tippt auf ein Spielersymbol, um Figur oder Schwierigkeit zu ändern. Unter Optionen gibt es Teams, Timer und drei einmalige Joker pro Person. Der Kategoriewechsel gilt nur für normale Fragen.")}</p><p>${t("Roll the die. Tap a lit space or drag your piece to preview the full roll, then confirm. ↻ gives a bonus roll. At the center you choose a category. Only ★ stations award slices. Answer correctly there to collect that color. Any correct answer lets you roll again. After a miss, pass the iPad. Once you reach your slice goal, land exactly on the center. The other players pick your final category. Answer correctly to win!", "Würfelt, tippt auf ein helles Feld oder zieht die Figur dorthin und bestätigt den Weg. ↻ gibt einen Bonuswurf. In der Mitte wählt ihr die Kategorie. Nur auf ★ gibt es für die richtige Antwort ein Tortenstück der jeweiligen Farbe. Nach jeder richtigen Antwort würfelt ihr erneut. Bei einer falschen Antwort gebt ihr das iPad weiter. Nach Erreichen des Sammelziels müsst ihr genau in der Mitte landen. Die anderen wählen die Kategorie der Finalfrage. Wer sie richtig beantwortet, gewinnt!")}</p><p>${categories().join(" · ")}</p>${button("close", "OK", "primary")}`;
   dialog.showModal();
 };
 dialog.onclick = (e) => {
-  if (e.target.matches("button")) {
-    dialog.close();
-    if (e.target.dataset.action === "reset") reset();
+  const a = e.target.closest("button")?.dataset.action;
+  if (!a) return;
+  if (a === "clearpack") {
+    delete s.custom;
+    dialog.innerHTML = settings();
+    render();
+    return;
   }
+  if (a.startsWith("setlevel") || a.startsWith("face")) {
+    if (a.startsWith("face")) editing.face = Number(a.slice(4));
+    else editing.level = Number(a.slice(8)) - 1;
+    if (editing.level === -1) delete editing.level;
+    dialog.innerHTML = profile(editing);
+    render();
+    return;
+  }
+  dialog.close();
+  if (a === "reset") reset();
 };
+bindOptions();
+if (typeof window !== "undefined") {
+  document.addEventListener("visibilitychange", syncMusic);
+  document.addEventListener(
+    "pointerdown",
+    () => {
+      if (s.music) syncMusic();
+    },
+    { once: true },
+  );
+}
 render();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js");

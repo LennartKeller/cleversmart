@@ -3,7 +3,7 @@ import { runInNewContext } from "node:vm";
 import assert from "node:assert/strict";
 
 // Exercise the same moves and answer handlers as the UI with controlled die rolls.
-const source = ["questions", "game"]
+const source = ["questions", "notes", "features", "game"]
   .map((file) => readFileSync("public/" + file + ".js", "utf8"))
   .join("\n");
 runInNewContext(
@@ -55,9 +55,47 @@ tap("choose2");tap("answer0");tap("next");
 assert.equal(s.phase,"won");
 assert.equal(new Set(current().stars).size,6);
 
+reset();
+s.mode=1;
+s.quick=true;
+s.jokers=true;
+s.players[0].level=3;
+s.players[1].level=0;
+tap("next");
+ask(1);
+assert.equal(card()[1],3);
+tap("half");
+assert.equal(s.hidden.length,2);
+assert(!s.hidden.includes(0));
+tap("answer1");
+tap("next");
+ask(1);
+assert.equal(card()[1],0);
+tap("swap");
+assert.equal(s.phase,"choose");
+tap("choose2");
+assert.equal(card()[0],2);
+answer(0);
+assert.equal(current().stats.right,1);
+assert.equal(current().stats.best,1);
+assert.equal(goal(),3);
+s.players.forEach(p=>delete p.level);
+s.quick=false;
+s.jokers=false;
+assert.throws(()=>validatePack([[0,1,"", "x",[],[]]]));
+assert.equal(validatePack([banks[0][0]]).length,1);
+reset();
+s.mode=0;s.germany=true;
+tap("next");
+for(let c=0;c<6;c++)for(let d=0;d<3;d++){
+ const ids=buildDeck(c,d,'test');
+ assert(ids.length>0&&ids.every(i=>germanCards.has(i)));
+}
+s.germany=false;
+
 // Every playable row must appear exactly once per cycle in its own deck.
 for (const [mode, bank] of banks.entries()) {
-  for (let level = 0; level < 3; level++) {
+  for (let level = 0; level < (mode ? 4 : 3); level++) {
     reset();
     s.mode = mode;
     s.level = level;

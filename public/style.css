@@ -848,3 +848,272 @@ dialog:has(.key) {
     }
   }
 }
+.setuphead,
+.choice,
+.options label,
+.results article {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.duration {
+  margin-top: 12px;
+}
+.duration button,
+.soft,
+.profiles button {
+  font-size: 15px;
+}
+.soft,
+.profiles button,
+.faces button,
+.file,
+#import-status button {
+  background: #f1edff;
+  color: #583bd1;
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  width: 42px;
+}
+.person input {
+  width: 3ch;
+}
+.options {
+  margin-top: 12px;
+}
+.options label {
+  padding: 9px 0;
+  min-height: 48px;
+}
+.options input[type="checkbox"] {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  accent-color: #633ae3;
+  order: 1;
+}
+.options select {
+  font: inherit;
+  border: 0;
+  background: #f1edff;
+  color: #583bd1;
+  padding: 8px;
+  border-radius: 10px;
+}
+.options .file {
+  padding: 12px;
+  cursor: pointer;
+}
+.file input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+}
+.profiles,
+.faces {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.faces button {
+  font-size: 26px;
+}
+dialog [aria-pressed="true"] {
+  background: #5636c5;
+  color: white;
+}
+dialog:has(.options),
+dialog:has(.faces) {
+  width: 450px;
+  max-height: 90svh;
+  overflow: auto;
+}
+.art {
+  width: min(248px, 30vh);
+  margin: 0 auto 15px;
+  aspect-ratio: 1.13;
+  overflow: hidden;
+  border-radius: 20px;
+  box-shadow: 0 4px 0 #dbd3fa;
+}
+.tile {
+  width: 100%;
+  height: 100%;
+  background-image: url(cards.png);
+  background-size: 400% 300%;
+  transform: scale(1.05);
+  transform-origin: center;
+}
+.fact {
+  margin: 12px 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.4;
+  background: #efebff;
+  padding: 14px;
+  border-radius: 14px;
+  text-align: left;
+}
+.lifeline {
+  margin-top: 12px;
+}
+time {
+  display: inline-block;
+  margin-left: 12px;
+  color: #672ba8;
+  font-weight: 1000;
+}
+.results article {
+  justify-content: flex-start;
+  text-align: left;
+  overflow-wrap: anywhere;
+  padding: 12px;
+  border-top: 1px solid #dcd4f5;
+}
+.results small {
+  font-size: 15px;
+  color: #514978;
+}
+.victory {
+  max-height: 20vh;
+}
+.dieface {
+  display: inline-block;
+  font-size: 32px;
+  vertical-align: middle;
+}
+.controls {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.burst {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 5;
+}
+.burst b {
+  position: absolute;
+  width: 10px;
+  height: 16px;
+  left: 50%;
+  top: 50%;
+  border-radius: 3px;
+}
+.board:has(.art) .answers button {
+  min-height: 65px;
+}
+.board:has(.art) .question {
+  font-size: 22px;
+}
+@media (min-width: 741px) and (max-height: 850px) {
+  .board:has(.art) .art {
+    width: 175px;
+  }
+  .board .badge {
+    margin: 8px auto 12px;
+  }
+  .board:has(.art) .answers {
+    margin-top: 12px;
+  }
+  .board:has(.art) .fact {
+    font-size: 16px;
+    padding: 9px;
+  }
+}
+@media (max-width: 500px) {
+  .level {
+    font-size: 13px;
+  }
+  .duration button,
+  .soft {
+    font-size: 13px;
+    padding: 6px;
+  }
+  .person {
+    gap: 0;
+  }
+  .controls {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .art,
+  .fact,
+  .results article,
+  .dieface {
+    animation: appear 0.38s ease-out;
+  }
+  .hero img,
+  .victory {
+    animation: float 5s ease-in-out infinite alternate;
+  }
+  @keyframes appear {
+    from {
+      transform: translateY(12px) scale(0.93);
+      opacity: 0.2;
+    }
+  }
+  @keyframes float {
+    to {
+      transform: translateY(-8px) rotate(2deg);
+    }
+  }
+}
+.art {
+  position: relative;
+}
+.art b {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: #231953;
+  border: 2px solid white;
+  color: white;
+  width: 24px;
+  line-height: 20px;
+  font-size: 14px;
+  border-radius: 50%;
+}
+.legend {
+  color: #473778;
+  font-size: 15px;
+  margin: -6px 0 8px;
+}
+.lifeline {
+  margin-inline: 4px;
+}
+.stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  perspective: 540px;
+  z-index: 10;
+  background: #10083a55;
+  border-radius: 50%;
+}
+.tumble,
+.cube {
+  width: 66px;
+  height: 66px;
+  transform-style: preserve-3d;
+}
+.cube span {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: #fff;
+  color: #2e205d;
+  font: 74px/66px sans-serif;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0 12px #a89cd5;
+  backface-visibility: hidden;
+}
