@@ -5,20 +5,46 @@ import assert from "node:assert/strict";
 const banks = runInNewContext(
   readFileSync("public/questions.js", "utf8") + ";banks",
 );
-for (const bank of banks) {
-  for (const [c, d, ...row] of bank) {
-    assert(
-      row.length === 4 &&
-        row.flat().every((x) => typeof x === "string" && x.trim()),
-    );
-    for (const a of row.slice(2))
-      assert(a.length === 4 && new Set(a).size === 4);
+const normalize = (text) =>
+  text.normalize("NFC").trim().replace(/\s+/gu, " ").toLowerCase();
+assert.equal(banks.length, 2);
+for (const [mode, bank] of banks.entries()) {
+  const prompts = [new Set(), new Set()];
+  const counts = Array.from({ length: 6 }, () => [0, 0, 0]);
+  for (const [index, row] of bank.entries()) {
+    const where = "Bank " + mode + ", row " + index;
+    assert.equal(row.length, 6, where);
+    const [category, difficulty] = row;
+    assert(Number.isInteger(category) && category >= 0 && category < 6, where);
+    assert([-1, 0, 1, 2].includes(difficulty), where);
+    if (difficulty >= 0) counts[category][difficulty]++;
+    for (const language of [0, 1]) {
+      const question = row[2 + language],
+        choices = row[4 + language];
+      assert(Array.isArray(choices) && choices.length === 4, where);
+      for (const text of [question, ...choices]) {
+        assert(typeof text === "string" && text.trim(), where);
+      }
+      const key = normalize(question);
+      assert(!prompts[language].has(key), where + " repeats " + question);
+      prompts[language].add(key);
+      assert.equal(
+        new Set(choices.map(normalize)).size,
+        4,
+        where + " repeats an answer",
+      );
+    }
   }
-  for (let i = 2; i <= 3; i++)
-    assert.equal(new Set(bank.map((q) => q[i])).size, bank.length);
-  for (let c = 0; c < 6; c++)
-    for (let d = 0; d < 3; d++)
-      assert(bank.some((q) => q[0] === c && q[1] === d));
+  assert(
+    counts.flat().every((n) => n > 0),
+    "Missing deck in bank " + mode,
+  );
+  console.log(
+    "Bank",
+    mode,
+    "playable questions:",
+    counts.flat().reduce((a, b) => a + b, 0),
+  );
 }
 cpSync("public", "dist", { recursive: true });
 const files = readdirSync("public");

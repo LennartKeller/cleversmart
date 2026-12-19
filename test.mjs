@@ -54,6 +54,29 @@ assert.equal(s.phase,"choose");
 tap("choose2");tap("answer0");tap("next");
 assert.equal(s.phase,"won");
 assert.equal(new Set(current().stars).size,6);
+
+// Every playable row must appear exactly once per cycle in its own deck.
+for (const [mode, bank] of banks.entries()) {
+  for (let level = 0; level < 3; level++) {
+    reset();
+    s.mode = mode;
+    s.level = level;
+    tap("next");
+    for (let category = 0; category < 6; category++) {
+      const unseen = new Set(bank.flatMap(([c,d], index) =>
+        c === category && d === level ? [index] : []));
+      const size = unseen.size;
+      for (let n = 0; n < size; n++) {
+        ask(category);
+        assert(unseen.delete(s.question));
+        assert.equal(s.order.slice().sort().join(""), "0123");
+      }
+      const previous = s.question;
+      ask(category);
+      if (size > 1) assert.notEqual(s.question, previous);
+    }
+  }
+}
 `,
   {
     assert,
