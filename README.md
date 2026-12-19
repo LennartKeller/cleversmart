@@ -4,7 +4,7 @@
 
 A bilingual pass-and-play trivia game for 2–6 people sharing an iPad. Drag the handles to set turn order, then roll the die and tap a highlighted space or drag your piece there. Confirm the highlighted route. Everyone starts at the center. A ↻ space gives another roll and landing in the center lets you choose a category. Answer correctly at a ★ station to earn its colored slice. Every correct answer earns another roll. Pass the tablet after a miss. After collecting six slices (three in a quick game), land exactly in the center and answer a final question in a category chosen by the other players.
 
-The game includes 672 bilingual questions, including 48 picture questions, with Germany-related topics in every category and difficulty. Both modes include Easy, Medium, Hard and Expert. Tap a player’s icon to change their piece and difficulty. EN and DE switch the entire game, including the current question. Progress and names stay in local storage.
+The game includes 1,062 bilingual questions, including 48 picture questions, with Germany-related topics in every category and difficulty. Both modes include Easy, Medium, Hard and Expert. Tap a player’s icon to change their piece and difficulty. EN and DE switch the entire game, including the current question. Progress and names stay in local storage.
 
 Open in Safari and use Share → Add to Home Screen. Launch once while online to cache the game for offline use.
 
