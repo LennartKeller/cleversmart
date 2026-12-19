@@ -29,6 +29,6 @@ Append rows to the relevant bank in public/questions.js. Each row has this forma
 [categoryIndex, difficultyIndex, questionEN, questionDE, choicesEN, choicesDE]
 ```
 
-Use the category order in game.js, starting at zero. Difficulty runs from 0 to 2. Supply four choices in matching order with the correct answer first. The game shuffles their positions and cycles each category deck independently. Keep existing row indices stable for saved games.
+Use the category order in game.js, starting at zero. Difficulty runs from 0 to 2. Archived rows use -1 so older saved games can finish their current question. Supply four choices in matching order with the correct answer first. The game shuffles their positions and cycles each category deck independently. Keep existing row indices stable for saved games.
 
 Nunito is bundled under the SIL Open Font License in public/LICENSE.txt.

@@ -15,6 +15,11 @@ let s = JSON.parse(localStorage.getItem("clever-v1")) || {
   players: [0, 1].map(player),
   phase: "setup",
 };
+// Rebuild medicine decks after regrading. Existing question indices stay valid.
+if (!s.regraded) {
+  if (s.mode && s.level) s.decks = colors.map(() => []);
+  s.regraded = true;
+}
 if (s.phase === "wheel") s.phase = "board";
 s.players.forEach((p, i) => (p.at ??= i * 3));
 function player(id) {
