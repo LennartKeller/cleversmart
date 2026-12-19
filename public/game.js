@@ -491,13 +491,7 @@ main.onclick = (e) => {
   if (a === "confirm") return move(preview);
   if (a.startsWith("choose") && s.phase === "choose") return ask(i);
   if (a.startsWith("move")) return selectMove(Number(a.slice(4)));
-  if (a.startsWith("mode")) {
-    s.mode = i;
-    if (!i) {
-      s.level = Math.min(2, s.level);
-      for (const p of s.players) if (p.level === 3) delete p.level;
-    }
-  }
+  if (a.startsWith("mode")) s.mode = i;
   if (a.startsWith("level")) s.level = i;
   if (a.startsWith("remove")) s.players.splice(i, 1);
   if (a === "add")

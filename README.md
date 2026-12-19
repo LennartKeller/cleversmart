@@ -4,7 +4,7 @@
 
 A bilingual pass-and-play trivia game for 2–6 people sharing an iPad. Drag the handles to set turn order, then roll the die and tap a highlighted space or drag your piece there. Confirm the highlighted route. Everyone starts at the center. A ↻ space gives another roll and landing in the center lets you choose a category. Answer correctly at a ★ station to earn its colored slice. Every correct answer earns another roll. Pass the tablet after a miss. After collecting six slices (three in a quick game), land exactly in the center and answer a final question in a category chosen by the other players.
 
-The game includes 612 bilingual questions, including 42 picture questions, with Germany-related topics in every category and difficulty. Both modes include Easy, Medium and Hard. The medical pack also includes Expert. Tap a player’s icon to change their piece and difficulty. EN and DE switch the entire game, including the current question. Progress and names stay in local storage.
+The game includes 672 bilingual questions, including 48 picture questions, with Germany-related topics in every category and difficulty. Both modes include Easy, Medium, Hard and Expert. Tap a player’s icon to change their piece and difficulty. EN and DE switch the entire game, including the current question. Progress and names stay in local storage.
 
 Open in Safari and use Share → Add to Home Screen. Launch once while online to cache the game for offline use.
 
@@ -14,7 +14,7 @@ Choose teams to share pieces, set a 15, 30 or 60 second timer, or enable sounds 
 
 ### Import a pack
 
-Choose the mode first, then open Options and import a JSON file with up to 500 bilingual rows (300 KB maximum). Imported questions join the selected mode on this device. The Germany filter excludes custom questions. Use categories 0–5 in the order shown on the board and levels 0–2 for Easy through Hard. Put the correct answer first in both languages.
+Choose the mode first, then open Options and import a JSON file with up to 500 bilingual rows (300 KB maximum). Imported questions join the selected mode on this device. The Germany filter excludes custom questions. Use categories 0–5 in the order shown on the board and levels 0–3 for Easy through Expert. Put the correct answer first in both languages.
 
 ```json
 [
@@ -44,6 +44,6 @@ Append rows to the relevant bank in public/questions.js. Each row has this forma
 [categoryIndex, difficultyIndex, questionEN, questionDE, choicesEN, choicesDE]
 ```
 
-Use the category order in game.js, starting at zero. Built-in difficulty runs from 0 to 2, with 3 reserved for medical Expert. Add bilingual explanations under the matching bank and row index in public/notes.js. Archived rows use -1 so older saved games can finish their current question. Supply four choices in matching order with the correct answer first. The game shuffles their positions and cycles each category deck independently. Keep existing row indices stable for saved games.
+Use the category order in game.js, starting at zero. Built-in difficulty runs from 0 (Easy) to 3 (Expert). Add bilingual explanations under the matching bank and row index in public/notes.js. Archived rows use -1 so older saved games can finish their current question. Supply four choices in matching order with the correct answer first. The game shuffles their positions and cycles each category deck independently. Keep existing row indices stable for saved games.
 
 Nunito is bundled under the SIL Open Font License in public/LICENSE.txt.

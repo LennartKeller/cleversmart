@@ -18,7 +18,7 @@ const levels = () => [
   t("Easy", "Leicht"),
   t("Medium", "Mittel"),
   t("Hard", "Schwer"),
-  ...(s.mode === 1 ? [t("Expert", "Profi")] : []),
+  t("Expert", "Profi"),
 ];
 const difficulty = (p) => p.level ?? s.level;
 const enabled = (key, title) =>
@@ -53,7 +53,7 @@ function validatePack(rows) {
       !Array.isArray(row) ||
       row.length !== 6 ||
       ![0, 1, 2, 3, 4, 5].includes(row[0]) ||
-      ![0, 1, 2].includes(row[1])
+      ![0, 1, 2, 3].includes(row[1])
     )
       throw Error();
     for (const a of row.slice(4))

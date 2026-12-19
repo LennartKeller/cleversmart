@@ -85,9 +85,19 @@ s.jokers=false;
 assert.throws(()=>validatePack([[0,1,"", "x",[],[]]]));
 assert.equal(validatePack([banks[0][0]]).length,1);
 reset();
-s.mode=0;s.germany=true;
+tap("mode1");
+tap("level3");
+s.players[1].level=3;
+tap("mode0");
+assert.equal(s.level,3);
+assert.equal(s.players[1].level,3);
+assert.equal(levels()[3],"Expert");
+s.de=1;assert.equal(levels()[3],"Profi");s.de=0;
+delete s.players[1].level;
+assert.equal(validatePack([banks[0].find(row=>row[1]===3)]).length,1);
+s.germany=true;
 tap("next");
-for(let c=0;c<6;c++)for(let d=0;d<3;d++){
+for(let c=0;c<6;c++)for(let d=0;d<4;d++){
  const ids=buildDeck(c,d,'test');
  assert(ids.length>0&&ids.every(i=>germanCards.has(i)));
 }
@@ -95,7 +105,7 @@ s.germany=false;
 
 // Every playable row must appear exactly once per cycle in its own deck.
 for (const [mode, bank] of banks.entries()) {
-  for (let level = 0; level < (mode ? 4 : 3); level++) {
+  for (let level = 0; level < 4; level++) {
     reset();
     s.mode = mode;
     s.level = level;

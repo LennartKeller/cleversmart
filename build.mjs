@@ -14,9 +14,7 @@ const normalize = (text) =>
 assert.equal(banks.length, 2);
 for (const [mode, bank] of banks.entries()) {
   const prompts = [new Set(), new Set()];
-  const counts = Array.from({ length: 6 }, () =>
-    mode ? [0, 0, 0, 0] : [0, 0, 0],
-  );
+  const counts = Array.from({ length: 6 }, () => [0, 0, 0, 0]);
   for (const [index, row] of bank.entries()) {
     const where = "Bank " + mode + ", row " + index;
     assert.equal(row.length, 6, where);
@@ -67,7 +65,7 @@ for (const [mode, bank] of banks.entries()) {
 }
 for (const [mode, bank] of banks.entries()) {
   for (let c = 0; c < 6; c++)
-    for (let d = 0; d < (mode ? 4 : 3); d++) {
+    for (let d = 0; d < 4; d++) {
       const matches = bank.flatMap(([cat, level], i) =>
         cat === c && level === d ? [i] : [],
       );
