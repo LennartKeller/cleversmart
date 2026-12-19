@@ -1,1 +1,34 @@
-# cleversmart
+# CleverSmart
+
+[Play on GitHub Pages](https://lennartkeller.github.io/cleversmart/)
+
+A bilingual pass-and-play trivia game for 2–6 people sharing an iPad. Drag the handles to set turn order, then spin or tap the wheel. Each correct answer earns one category star. Pass the tablet after every question. The first player to collect all six stars wins.
+
+Classic has 180 questions and Lea’s Mode has 90 medicine questions. Each mode offers three difficulty levels. EN and DE switch the entire game, including the current question. Progress and names stay in local storage.
+
+Open in Safari and use Share → Add to Home Screen. Launch once while online to cache the game for offline use.
+
+## Development
+
+Use Node 22 or newer. No package installation is required.
+
+```sh
+node build.mjs
+python3 -m http.server 8080 --directory dist
+```
+
+Open http://localhost:8080/. Rebuild after edits and close existing tabs to activate the updated service worker.
+
+The workflow builds on pull requests and publishes main through GitHub Pages. Select GitHub Actions under Settings → Pages.
+
+## Questions
+
+Append rows to the relevant bank in public/questions.js. Each row has this format.
+
+```js
+[categoryIndex, difficultyIndex, questionEN, questionDE, choicesEN, choicesDE]
+```
+
+Use the category order in game.js, starting at zero. Difficulty runs from 0 to 2. Supply four choices in matching order with the correct answer first. The game shuffles their positions and cycles each category deck independently. Keep existing row indices stable for saved games.
+
+Nunito is bundled under the SIL Open Font License in public/LICENSE.txt.
