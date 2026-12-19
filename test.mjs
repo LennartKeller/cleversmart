@@ -3,35 +3,67 @@ import { runInNewContext } from "node:vm";
 import assert from "node:assert/strict";
 
 // Exercise the same moves and answer handlers as the UI with controlled die rolls.
-const source = ["questions", "game"].map(file=>readFileSync("public/"+file+".js","utf8")).join("\n");
-runInNewContext(source+`
+const source = ["questions", "game"]
+  .map((file) => readFileSync("public/" + file + ".js", "utf8"))
+  .join("\n");
+runInNewContext(
+  source +
+    `
 render = () => {};
 const tap = action => main.onclick({target:{closest:()=>({dataset:{action}})}});
 tap("next");
 assert.equal(spaces.filter(v=>v.station).length,6);
 function land(roll, dest, answer=0){
   s.roll=roll;
-  tap("move"+dest);
+  tap("move"+dest);tap("confirm");
   assert.equal(s.phase,"question");
   tap("answer"+answer);
   tap("next");
 }
-land(1,2);
+assert.equal(current().at,hub);
+assert.equal(spaces.length,73);
+for(let start=0;start<spaces.length;start++){
+ current().at=start;
+ for(s.roll=1;s.roll<=6;s.roll++){
+ const options=moves();assert(options.size>0);
+ for(const path of options.values()){assert.equal(path.length,s.roll+1);assert.equal(new Set(path).size,path.length)}
+ }
+}
+current().at=46;s.roll=2;assert(moves().has(51));
+s.roll=1;move(hub);assert.equal(s.phase,"choose");assert(!s.final);
+tap("choose3");tap("answer0");tap("next");
+s.roll=6;
+assert.equal(moves().size,6);
+assert(!moves().has(1));
+land(5,42);
 assert.equal(current().stars.length,0);
-assert.equal(s.turn,0);
-land(1,3,1);
+land(1,0,1);
 assert.equal(s.turn,1);
-assert.equal(s.players[0].stars.length,0);
-land(1,3);
-land(1,4);
-land(1,3);
+land(6,0);
+land(1,1);
+land(1,0);
 assert.equal(current().stars.length,1);
-for(const space of [6,9,12,15,0])land(3,space);
+s.roll=2;move(2);
+assert.equal(s.phase,"board");
+assert.equal(s.turn,1);
+land(5,7);
+for(const space of [14,21,28,35]){land(1,current().at+1);land(6,space)}
+assert.equal(s.phase,"board");
+s.roll=6;move(hub);
+assert.equal(s.phase,"choose");
+tap("choose2");tap("answer0");tap("next");
 assert.equal(s.phase,"won");
 assert.equal(new Set(current().stars).size,6);
-`, {
-  assert,
-  localStorage:{getItem:()=>null,setItem(){}},
-  document:{querySelector:()=>({querySelectorAll:()=>[]}),documentElement:{}},
-  lang:{children:[]},help:{},navigator:{}
-});
+`,
+  {
+    assert,
+    localStorage: { getItem: () => null, setItem() {} },
+    document: {
+      querySelector: () => ({ querySelectorAll: () => [] }),
+      documentElement: {},
+    },
+    lang: { children: [] },
+    help: {},
+    navigator: {},
+  },
+);

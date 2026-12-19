@@ -477,9 +477,7 @@ dialog::backdrop {
   stroke: #938ed3;
   stroke-width: 1.3;
 }
-.space,
-.die,
-.rolled {
+.space {
   position: absolute;
   transform: translate(-50%, -50%);
   border-radius: 50%;
@@ -496,8 +494,7 @@ dialog::backdrop {
   width: 12.4%;
   box-shadow: inset 0 -3px #24184744;
 }
-.space:active,
-.die:active {
+.space:active {
   transform: translate(-50%, -50%) scale(0.97);
 }
 .space div {
@@ -506,36 +503,6 @@ dialog::backdrop {
   display: flex;
   justify-content: center;
   pointer-events: none;
-}
-.legal {
-  outline: 3px solid white;
-  box-shadow: 0 0 14px #fff;
-}
-.orbit:has(.legal) .space:disabled:not(:has(.token)) {
-  opacity: 0.55;
-}
-.die,
-.rolled {
-  left: 50%;
-  top: 50%;
-  width: 26%;
-  background: #ffda5d;
-  font-size: 13cqw;
-  color: #231954;
-  border-radius: 26%;
-  box-shadow: 0 5px #d98545;
-}
-.die {
-  padding: 2% 0;
-}
-.die small {
-  color: inherit;
-  font-size: 4cqw;
-  margin: 0;
-}
-.rolled {
-  background: white;
-  box-shadow: none;
 }
 .board:has(.orbit) {
   padding-block: 15px;
@@ -653,29 +620,6 @@ dialog::backdrop {
     0 0 0 6px #271e54,
     0 5px 15px #161139;
 }
-.pawn:before {
-  content: "";
-  position: absolute;
-  bottom: calc(100% + 6px);
-  border: 3.4cqw solid transparent;
-  border-top: 4.5cqw solid #ffda5d;
-  border-bottom: none;
-  filter: drop-shadow(0 2px 1px #171238);
-  pointer-events: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .pawn:before {
-    animation: point 1.1s ease-in-out infinite alternate;
-  }
-  @keyframes point {
-    to {
-      translate: 0 -5px;
-    }
-  }
-}
-.pawn div {
-  bottom: -40%;
-}
 .key {
   font-size: 16px;
 }
@@ -750,4 +694,157 @@ dialog:has(.key) {
   border-radius: inherit;
   background: #21194d70;
   pointer-events: none;
+}
+.orbit {
+  width: min(100%, 57vh, 510px);
+  margin: 4px auto;
+}
+.orbit svg {
+  stroke-width: 0.95;
+}
+.orbit .space {
+  width: 6.25%;
+  font-size: 3.3cqw;
+  box-shadow: none;
+}
+.orbit .station {
+  width: 7%;
+  font-size: 4cqw;
+  border-width: 0.45cqw;
+}
+.orbit .hub {
+  width: 11%;
+  font-size: 7cqw;
+}
+.orbit .pawn > .token {
+  width: 8.2cqw;
+  font-size: 3.6cqw;
+  border-width: 0.55cqw;
+  box-shadow:
+    0 0 0 2px white,
+    0 0 0 4px #21194d;
+}
+.orbit .pawn > .token {
+  outline: 2px solid #ffdc53;
+  outline-offset: 3px;
+}
+.orbit .space div {
+  bottom: -39%;
+  width: 180%;
+  gap: 0;
+}
+.orbit .space div .token {
+  width: 3.9cqw;
+  font-size: 2cqw;
+  border-radius: 50%;
+  border-width: 1px;
+}
+.orbit .legal {
+  outline: 2px solid white;
+  z-index: 2;
+  box-shadow: 0 0 10px white;
+}
+.orbit .legal:before {
+  content: "";
+  position: absolute;
+  inset: -22%;
+}
+.orbit .route:disabled {
+  opacity: 1 !important;
+  outline: 2px solid #ffdf53;
+}
+.orbit .target {
+  outline: 4px solid #ffdf53;
+  box-shadow: 0 0 20px gold;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  font-size: 16px;
+}
+.rollbar {
+  padding: 0 20px;
+  background: #5636c5;
+  color: white;
+  font-size: 18px;
+}
+.board:has(.orbit) .key {
+  margin-top: 4px;
+  row-gap: 1px;
+}
+@media (min-width: 950px) and (orientation: landscape) {
+  .playing:has(.orbit) {
+    grid-template-columns: 34% 63%;
+    gap: 3%;
+  }
+  .board:has(.orbit) {
+    padding: 12px;
+  }
+  .board:has(.orbit) .key {
+    grid-template-columns: repeat(3, 1fr);
+    font-size: 14px;
+  }
+}
+.orbit .hub div {
+  left: 105%;
+  top: 30%;
+  bottom: auto;
+  width: 120%;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+}
+.orbit .hub div .token {
+  position: absolute;
+  left: 0;
+}
+.orbit .hub div .token:nth-child(2) {
+  left: 35%;
+}
+.orbit .hub div .token:nth-child(3) {
+  left: 70%;
+}
+.orbit .hub div .token:nth-child(4) {
+  left: -122%;
+}
+.orbit .hub div .token:nth-child(5) {
+  left: -157%;
+}
+.orbit .hub div .token:nth-child(6) {
+  left: -192%;
+}
+.orbit .space:not(.hub) div {
+  bottom: -13%;
+}
+.orbit .pawn:not(.hub) div {
+  bottom: -54%;
+}
+.orbit .space.legal {
+  outline-color: #fff;
+  box-shadow:
+    0 0 0 3px #241952,
+    0 0 12px white;
+}
+.orbit .space.target {
+  outline: 4px solid #ffdf53;
+}
+.orbit:has(.legal) .space:disabled:not(:has(.token)) {
+  opacity: 1;
+  filter: brightness(0.56);
+}
+.orbit:has(.legal) .space.route:disabled:not(:has(.token)) {
+  filter: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .path {
+    stroke-dasharray: 3 1;
+    animation: travel 0.6s linear infinite;
+  }
+  @keyframes travel {
+    to {
+      stroke-dashoffset: -4;
+    }
+  }
 }

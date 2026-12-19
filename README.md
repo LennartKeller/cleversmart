@@ -2,7 +2,7 @@
 
 [Play on GitHub Pages](https://lennartkeller.github.io/cleversmart/)
 
-A bilingual pass-and-play trivia game for 2–6 people sharing an iPad. Drag the handles to set turn order, then roll the die and tap a highlighted space or drag your piece there. Answer correctly at a ★ station to earn its colored slice. Every correct answer earns another roll. Pass the tablet after a miss. The first player to fill their disc with all six slices wins.
+A bilingual pass-and-play trivia game for 2–6 people sharing an iPad. Drag the handles to set turn order, then roll the die and tap a highlighted space or drag your piece there. Confirm the highlighted route. Everyone starts at the center. A ↻ space gives another roll and landing in the center lets you choose a category. Answer correctly at a ★ station to earn its colored slice. Every correct answer earns another roll. Pass the tablet after a miss. After collecting all six slices, land exactly in the center and answer a final question in a category chosen by the other players.
 
 The game includes 270 bilingual questions. Each mode offers three difficulty levels. EN and DE switch the entire game, including the current question. Progress and names stay in local storage.
 
