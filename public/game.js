@@ -15,6 +15,8 @@ let s = JSON.parse(localStorage.getItem("clever-v1")) || {
   players: [0, 1].map(player),
   phase: "setup",
 };
+if (s.phase === "wheel") s.phase = "board";
+s.players.forEach((p, i) => (p.at ??= i * 3));
 function player(id) {
   return { id, name: "", stars: [] };
 }
@@ -75,11 +77,66 @@ const remaining = () =>
   categories()
     .map((_, i) => i)
     .filter((i) => !current().stars.includes(i));
-function wheel() {
-  let a = remaining(),
-    step = 360 / a.length;
-  return `<div class="wheel"><div class="disc" style="background:conic-gradient(from ${-step / 2}deg,${a.map((c, i) => colors[c] + " " + i * step + "deg " + (i + 1) * step + "deg").join(",")})">${a.map((c, i) => `<span style="transform:rotate(${i * step}deg) translateY(-145%) rotate(${-i * step}deg)">${c + 1}</span>`).join("")}</div><button data-action="spin">${t("Spin", "Dreh")}</button></div>
-<p>${t("Drag the wheel or tap Spin", "Zieh am Rad oder tippe auf Dreh")}</p>`;
+// Two orbital paths connected by nine bridges. A route cannot revisit a space.
+const spaces = Array.from({ length: 27 }, (_, i) => {
+  const outer = i < 18,
+    n = outer ? 18 : 9,
+    start = outer ? 0 : 18;
+  const angle = ((i - start) * 2 * Math.PI) / n,
+    r = outer ? 43 : 23;
+  const links = [
+    start + ((i - start + 1) % n),
+    start + ((i - start + n - 1) % n),
+  ];
+  if (!outer) links.push(2 * (i - 18));
+  else if (i % 2 === 0) links.push(18 + i / 2);
+  return {
+    x: 50 + r * Math.sin(angle),
+    y: 50 - r * Math.cos(angle),
+    category: outer ? i % 6 : (2 * i + 3) % 6,
+    links,
+  };
+});
+function moves() {
+  const ends = new Set();
+  function walk(at, left, path) {
+    if (!left) {
+      ends.add(at);
+      return;
+    }
+    for (const next of spaces[at].links)
+      if (!path.includes(next)) walk(next, left - 1, [...path, next]);
+  }
+  if (s.roll) walk(current().at, s.roll, [current().at]);
+  return ends;
+}
+function board() {
+  const targets = moves();
+  const tracks = spaces
+    .flatMap((p, i) =>
+      p.links
+        .filter((j) => j > i)
+        .map(
+          (j) =>
+            `<line x1="${p.x}" y1="${p.y}" x2="${spaces[j].x}" y2="${spaces[j].y}"/>`,
+        ),
+    )
+    .join("");
+  return `<div class="orbit"><svg viewBox="0 0 100 100">${tracks}</svg>${spaces
+    .map(({ x, y, category: c }, i) => {
+      const here = current().at === i,
+        legal = targets.has(i);
+      const others = s.players.filter((o) => o !== current() && o.at === i);
+      const content = here
+        ? avatar(current())
+        : current().stars.includes(c)
+          ? "★"
+          : c + 1;
+      return `<button class="space ${here ? "pawn" : ""} ${legal ? "legal" : ""}" data-action="move${i}" style="left:${x}%;top:${y}%;background:${colors[c]}" aria-label="${here ? label(current()) : categories()[c]}" ${legal || here ? "" : "disabled"}>${content}<div>${others.map(avatar).join("")}</div></button>`;
+    })
+    .join("")}
+ ${s.roll ? `<strong class="rolled">${s.roll}</strong>` : button("roll", "⚄<small>" + t("Roll", "Würfeln") + "</small>", "die")}</div>
+ <p>${s.roll ? t("Tap a lit space or drag your piece", "Tippe auf ein helles Feld oder ziehe deine Figur") : t("Tap the die to move", "Tippe zum Ziehen auf den Würfel")}</p>`;
 }
 function play() {
   let p = current(),
@@ -92,8 +149,8 @@ ${button("exit", t("End game", "Spiel beenden"), "exit")}</section>
 ${
   won
     ? `<img src="space.svg" alt="">${primary(t("Play again", "Noch mal spielen"))}`
-    : s.phase === "wheel"
-      ? wheel() +
+    : s.phase === "board"
+      ? board() +
         `<div class="key">${categories()
           .map(
             (c, i) =>
@@ -114,7 +171,7 @@ function render() {
   );
   main.className = s.phase === "setup" ? "" : "playing";
   main.innerHTML = s.phase === "setup" ? setup() : play();
-  if (s.phase === "wheel") bindWheel();
+  if (s.phase === "board") bindBoard();
   if (s.phase === "setup") bindPlayers();
 }
 function bindPlayers() {
@@ -154,76 +211,61 @@ function bindPlayers() {
     }
   });
 }
-let spinning = false;
-function bindWheel() {
-  const disc = main.querySelector(".disc");
-  let angle = 0,
-    last;
-  function bearing(e) {
-    const r = disc.parentElement.getBoundingClientRect();
-    return (
-      (Math.atan2(
-        e.clientY - r.y - r.height / 2,
-        e.clientX - r.x - r.width / 2,
-      ) *
-        180) /
-      Math.PI
-    );
-  }
-  disc.onpointerdown = (e) => {
-    if (!spinning) {
-      last = bearing(e);
-      disc.setPointerCapture(e.pointerId);
-    }
+function bindBoard() {
+  const pawn = main.querySelector(".pawn");
+  if (!s.roll) return;
+  let x, y;
+  pawn.onpointerdown = (e) => {
+    x = e.clientX;
+    y = e.clientY;
+    pawn.setPointerCapture(e.pointerId);
   };
-  disc.onpointermove = (e) => {
-    if (spinning || !disc.hasPointerCapture(e.pointerId)) return;
-    let next = bearing(e);
-    angle += ((next - last + 540) % 360) - 180;
-    last = next;
-    disc.style.transform = "rotate(" + angle + "deg)";
+  pawn.onpointermove = (e) => {
+    if (!pawn.hasPointerCapture(e.pointerId)) return;
+    pawn.style.translate = e.clientX - x + "px " + (e.clientY - y) + "px";
   };
-  disc.onpointerup = (e) => {
-    if (disc.hasPointerCapture(e.pointerId)) spin(angle);
+  pawn.onpointercancel = () => (pawn.style.translate = "");
+  pawn.onpointerup = (e) => {
+    pawn.style.translate = "";
+    const target = document
+      .elementFromPoint(e.clientX, e.clientY)
+      ?.closest(".legal");
+    if (target) move(Number(target.dataset.action.slice(4)));
   };
 }
-function spin(angle = 0) {
-  if (spinning) return;
-  spinning = true;
-  const a = remaining(),
-    index = Math.floor(Math.random() * a.length),
-    c = a[index];
-  const disc = main.querySelector(".disc");
-  disc.style.transition = "transform 1.5s cubic-bezier(.15,.55,.18,1)";
-  disc.style.transform =
-    "rotate(" +
-    (Math.ceil(angle / 360) * 360 + 1080 - (index * 360) / a.length) +
-    "deg)";
-  setTimeout(() => {
-    let deck = s.decks[c];
-    if (!deck.length) {
-      deck = s.decks[c] = shuffle(
-        banks[s.mode].flatMap(([cat, d], i) =>
-          cat === c && d === s.level ? [i] : [],
-        ),
-      );
-      if (deck.at(-1) === s.last[c]) deck.unshift(deck.pop());
-    }
-    s.question = s.last[c] = deck.pop();
-    s.order = shuffle([0, 1, 2, 3]);
-    s.phase = "question";
-    spinning = false;
-    render();
-  }, 1550);
+function move(i) {
+  if (!moves().has(i)) return;
+  current().at = i;
+  s.roll = 0;
+  let c = spaces[i].category;
+  if (current().stars.includes(c)) c = shuffle(remaining())[0];
+  let deck = s.decks[c];
+  if (!deck.length) {
+    deck = s.decks[c] = shuffle(
+      banks[s.mode].flatMap(([cat, d], i) =>
+        cat === c && d === s.level ? [i] : [],
+      ),
+    );
+    if (deck.at(-1) === s.last[c]) deck.unshift(deck.pop());
+  }
+  s.question = s.last[c] = deck.pop();
+  s.order = shuffle([0, 1, 2, 3]);
+  s.phase = "question";
+
+  render();
 }
 function reset() {
-  s.players.forEach((p) => (p.stars = []));
+  s.players.forEach((p, i) => {
+    p.stars = [];
+    p.at = i * 3;
+  });
+  s.roll = 0;
   s.phase = "setup";
   render();
 }
 main.onclick = (e) => {
   let a = e.target.closest("button")?.dataset.action;
-  if (!a || spinning) return;
+  if (!a) return;
   let i = Number(a.slice(-1));
   if (a === "exit") {
     dialog.innerHTML =
@@ -235,7 +277,8 @@ main.onclick = (e) => {
     dialog.showModal();
     return;
   }
-  if (a === "spin") return spin();
+  if (a === "roll" && !s.roll) s.roll = 1 + Math.floor(Math.random() * 6);
+  if (a.startsWith("move")) return move(Number(a.slice(4)));
   if (a.startsWith("mode")) s.mode = i;
   if (a.startsWith("level")) s.level = i;
   if (a.startsWith("remove")) s.players.splice(i, 1);
@@ -250,30 +293,32 @@ main.onclick = (e) => {
   }
   if (a === "next") {
     if (s.phase === "won") return reset();
+    if (s.phase === "setup") s.players.forEach((p, i) => (p.at = i * 3));
     if (s.phase === "setup")
       Object.assign(s, {
         turn: 0,
-        phase: "wheel",
+        phase: "board",
         decks: colors.map(() => []),
         last: [],
       });
     else if (current().stars.length === 6) s.phase = "won";
     else {
       s.turn = (s.turn + 1) % s.players.length;
-      s.phase = "wheel";
+      s.phase = "board";
     }
   }
   render();
 };
-lang.onclick = (e) => {
-  if (!spinning && e.target.matches("button")) {
-    s.de = Number(e.target.textContent === "DE");
+lang.onpointerup = lang.onclick = (e) => {
+  if (e.target.matches("button")) {
+    const next = Number(e.target.textContent === "DE");
+    if (s.de === next) return;
+    s.de = next;
     render();
   }
 };
 help.onclick = () => {
-  if (spinning) return;
-  dialog.innerHTML = `<h2>${t("How to play", "Spielregeln")}</h2><p>${t("Enter 2–6 names. Drag the dots to change turn order. Choose Classic for general knowledge or Lea’s Mode for medicine.", "Gebt 2–6 Namen ein. Zieht an den Punkten, um die Reihenfolge zu ändern. Wählt Klassisch für Allgemeinwissen oder Lea’s Mode für Medizin.")}</p><p>${t("Spin the wheel and tap one answer. A correct answer earns a star and removes that category from your wheel. Pass the iPad after every question. First to six stars wins!", "Dreht das Rad und tippt auf eine Antwort. Für jede richtige Antwort gibt es einen Stern und die Kategorie verschwindet vom eigenen Rad. Gebt das iPad nach jeder Frage weiter. Wer zuerst sechs Sterne hat, gewinnt!")}</p><p>${categories().join(" · ")}</p>${button("close", "OK", "primary")}`;
+  dialog.innerHTML = `<h2>${t("How to play", "Spielregeln")}</h2><p>${t("Enter 2–6 names. Drag the dots to change turn order. Choose Classic for general knowledge or Lea’s Mode for medicine.", "Gebt 2–6 Namen ein. Zieht an den Punkten, um die Reihenfolge zu ändern. Wählt Klassisch für Allgemeinwissen oder Lea’s Mode für Medizin.")}</p><p>${t("Roll the die. Follow the tracks by tapping a lit space or dragging your piece there. Answer correctly to earn that category’s star. Star spaces give a random missing category. Pass the iPad after every question. First to six stars wins!", "Würfelt und tippt auf ein leuchtendes Feld oder zieht eure Figur dorthin. Richtige Antworten bringen einen Stern der Kategorie. Sternfelder wählen zufällig eine noch fehlende Kategorie. Gebt das iPad nach jeder Frage weiter. Wer zuerst sechs Sterne hat, gewinnt!")}</p><p>${categories().join(" · ")}</p>${button("close", "OK", "primary")}`;
   dialog.showModal();
 };
 dialog.onclick = (e) => {

@@ -237,7 +237,7 @@ sub {
   box-shadow: 0 4px 16px #23205433;
 }
 .grip,
-.disc {
+.pawn {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -325,49 +325,6 @@ dialog::backdrop {
 }
 .exit {
   padding: 0 18px;
-}
-.wheel {
-  position: relative;
-  width: min(330px, 39vh, 94%);
-  aspect-ratio: 1;
-  margin: 24px auto 15px;
-  display: grid;
-  place-items: center;
-  font-size: 26px;
-}
-.wheel:after {
-  content: "";
-  position: absolute;
-  top: -13px;
-  border: 18px solid transparent;
-  border-top: 36px solid #28234e;
-  pointer-events: none;
-}
-.disc {
-  position: absolute;
-  inset: 0;
-  border: 6px solid #28234e;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  cursor: grab;
-}
-.disc span {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  height: 23%;
-  width: 23%;
-}
-.wheel button {
-  position: relative;
-  background: #28234e;
-  color: white;
-  border: 5px solid white;
-  width: 35%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  font-size: 20px;
 }
 .key,
 .answers {
@@ -512,4 +469,105 @@ dialog::backdrop {
   .primary {
     margin-top: 8px;
   }
+}
+.orbit {
+  width: min(100%, 52vh, 460px);
+  aspect-ratio: 1;
+  margin: 8px auto;
+  position: relative;
+  background: radial-gradient(circle, #514394, #21194d 70%);
+  border-radius: 50%;
+  container-type: inline-size;
+}
+.orbit svg {
+  width: 100%;
+  stroke: #938ed3;
+  stroke-width: 1.3;
+}
+.space,
+.die,
+.rolled {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  padding: 0;
+  line-height: 1;
+  font-size: 4.7cqw;
+  font-weight: 1000;
+}
+.space {
+  width: 12.4%;
+  box-shadow: inset 0 -3px #24184744;
+}
+.space:active,
+.die:active {
+  transform: translate(-50%, -50%) scale(0.97);
+}
+.space div {
+  position: absolute;
+  bottom: -6%;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.space div i {
+  width: 3.8cqw;
+  height: 3.8cqw;
+  border: 2px solid white;
+  margin: 0 -0.35cqw;
+  box-shadow: 0 0 0 1px #201947;
+}
+.space div i:before {
+  display: none;
+}
+.pawn {
+  z-index: 3;
+  cursor: grab;
+}
+.pawn > i {
+  width: 11cqw;
+  height: 11cqw;
+  outline: 3px solid white;
+  border: 3px solid #21194d;
+}
+.legal {
+  outline: 3px solid white;
+  box-shadow: 0 0 14px #fff;
+}
+.orbit:has(.legal) .space:disabled {
+  opacity: 0.42;
+}
+.die,
+.rolled {
+  left: 50%;
+  top: 50%;
+  width: 26%;
+  background: #ffda5d;
+  font-size: 13cqw;
+  color: #231954;
+  border-radius: 26%;
+  box-shadow: 0 5px #d98545;
+}
+.die {
+  padding: 2% 0;
+}
+.die small {
+  color: inherit;
+  font-size: 4cqw;
+  margin: 0;
+}
+.rolled {
+  background: white;
+  box-shadow: none;
+}
+.board:has(.orbit) {
+  padding-block: 15px;
+}
+.key {
+  margin-top: 12px;
+  gap: 7px;
 }
