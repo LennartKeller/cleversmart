@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --check public/game.js && node build.mjs && node --check dist/sw.js
+      - run: node --check public/game.js && node build.mjs && node test.mjs && node --check dist/sw.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

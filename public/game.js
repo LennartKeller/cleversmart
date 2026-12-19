@@ -78,10 +78,6 @@ function shuffle(a) {
   }
   return a;
 }
-const remaining = () =>
-  categories()
-    .map((_, i) => i)
-    .filter((i) => !current().stars.includes(i));
 // Two orbital paths connected by nine bridges. A route cannot revisit a space.
 const spaces = Array.from({ length: 27 }, (_, i) => {
   const outer = i < 18,
@@ -98,7 +94,8 @@ const spaces = Array.from({ length: 27 }, (_, i) => {
   return {
     x: 50 + r * Math.sin(angle),
     y: 50 - r * Math.cos(angle),
-    category: outer ? i % 6 : (2 * i + 3) % 6,
+    station: outer && i % 3 === 0,
+    category: outer ? (Math.floor(i / 3) + 2 * (i % 3)) % 6 : (i + 2) % 6,
     links,
   };
 });
@@ -128,27 +125,29 @@ function board() {
     )
     .join("");
   return `<div class="orbit"><svg viewBox="0 0 100 100">${tracks}</svg>${spaces
-    .map(({ x, y, category: c }, i) => {
+    .map(({ x, y, station, category: c }, i) => {
       const here = current().at === i,
         legal = targets.has(i);
       const others = s.players.filter((o) => o !== current() && o.at === i);
       const content = here
         ? avatar(current())
-        : current().stars.includes(c)
-          ? "★"
+        : station
+          ? current().stars.includes(c)
+            ? "✓"
+            : "★"
           : c + 1;
-      return `<button class="space ${here ? "pawn" : ""} ${legal ? "legal" : ""}" data-action="move${i}" style="left:${x}%;top:${y}%;background:${colors[c]}" aria-label="${here ? label(current()) : categories()[c]}" ${legal || here ? "" : "disabled"}>${content}<div>${others.map(avatar).join("")}</div></button>`;
+      return `<button class="space ${station ? "station" : ""} ${here ? "pawn" : ""} ${legal ? "legal" : ""}" data-action="move${i}" style="left:${x}%;top:${y}%;background:${colors[c]}" aria-label="${here ? label(current()) : (station ? "★ " : "") + categories()[c]}" ${legal || here ? "" : "disabled"}>${content}<div>${others.map(avatar).join("")}</div></button>`;
     })
     .join("")}
  ${s.roll ? `<strong class="rolled">${s.roll}</strong>` : button("roll", "⚄<small>" + t("Roll", "Würfeln") + "</small>", "die")}</div>
- <p>${s.roll ? t("Tap a lit space or drag your piece", "Tippe auf ein helles Feld oder ziehe deine Figur") : t("Tap the die to move", "Tippe zum Ziehen auf den Würfel")}</p>`;
+ <p>${s.roll ? t("Tap a lit space or drag your piece", "Tippe auf ein helles Feld oder ziehe deine Figur") : t("Roll and aim for ★ to earn slices", "Würfle und sammle auf ★ die Tortenstücke")}</p>`;
 }
 function play() {
   let p = current(),
     q = banks[s.mode][s.question],
     result = s.phase === "result",
     won = s.phase === "won";
-  return `<section class="scores"><h2>Clever<em>Smart</em></h2>${s.players.map((o) => `<div class="score ${p === o ? "active" : ""}">${avatar(o)}<div>${label(o)}<div>${colors.map((c, i) => `<span style="color:${o.stars.includes(i) ? c : "#585482"}">★</span>`).join("")}</div></div></div>`).join("")}
+  return `<section class="scores"><h2>Clever<em>Smart</em></h2>${s.players.map((o) => `<div class="score ${p === o ? "active" : ""}">${avatar(o)}<div>${label(o)}</div><div class="pie" style="background:conic-gradient(${colors.map((c, i) => (o.stars.includes(i) ? c : "#51497c") + " " + i * 60 + "deg " + (i + 1) * 60 + "deg").join(",")})"></div><strong>${o.stars.length}/6</strong></div>`).join("")}
 ${button("exit", t("End game", "Spiel beenden"), "exit")}</section>
 <section class="panel board"><h2>${won ? "🏆 " : ""}${label(p)}${won ? t(" wins!", " gewinnt!") : ""}</h2>
 ${
@@ -159,12 +158,12 @@ ${
         `<div class="key">${categories()
           .map(
             (c, i) =>
-              `<div><b style="background:${colors[i]}">${p.stars.includes(i) ? "★" : i + 1}</b>${c}</div>`,
+              `<div><b style="background:${colors[i]}">${p.stars.includes(i) ? "✓" : i + 1}</b>${c}</div>`,
           )
           .join("")}</div>`
-      : `<strong class="badge" style="background:${colors[q[0]]}">${categories()[q[0]]}</strong>
+      : `<strong class="badge" style="background:${colors[q[0]]}">${s.forSlice ? "★ " : ""}${categories()[q[0]]}</strong>
 <h2 class="question">${q[2 + s.de]}</h2><div class="answers">${s.order.map((i) => button("answer" + i, (result ? (i === 0 ? "✓ " : s.pick === i ? "✕ " : "") : "") + escapeText(q[4 + s.de][i]), result ? (i === 0 ? "right" : s.pick === i ? "wrong" : "") : "", result ? "disabled" : "")).join("")}</div>
-${result ? `<h3>${s.pick === 0 ? t("Correct! +1 star", "Richtig! +1 Stern") : t("The green answer is correct.", "Die grüne Antwort ist richtig.")}</h3>${primary(p.stars.length === 6 ? t("See results", "Ergebnis") : t("Pass to ", "Weiter an ") + label(s.players[(s.turn + 1) % s.players.length]))}` : ""}`
+${result ? `<h3>${s.pick === 0 ? (s.forSlice ? t("Correct! Slice earned!", "Richtig! Ein Tortenstück gewonnen!") : t("Correct! Roll again.", "Richtig! Würfle noch mal.")) : t("The green answer is correct.", "Die grüne Antwort ist richtig.")}</h3>${primary(p.stars.length === 6 ? t("See results", "Ergebnis") : s.pick === 0 ? t("Roll again", "Noch mal würfeln") : t("Pass to ", "Weiter an ") + label(s.players[(s.turn + 1) % s.players.length]))}` : ""}`
 }
 </section>`;
 }
@@ -242,8 +241,8 @@ function move(i) {
   if (!moves().has(i)) return;
   current().at = i;
   s.roll = 0;
-  let c = spaces[i].category;
-  if (current().stars.includes(c)) c = shuffle(remaining())[0];
+  const c = spaces[i].category;
+  s.forSlice = spaces[i].station && !current().stars.includes(c);
   let deck = s.decks[c];
   if (!deck.length) {
     deck = s.decks[c] = shuffle(
@@ -262,7 +261,7 @@ function move(i) {
 function reset() {
   s.players.forEach((p, i) => {
     p.stars = [];
-    p.at = i * 3;
+    p.at = 1 + i * 3;
   });
   s.roll = 0;
   s.phase = "setup";
@@ -293,12 +292,12 @@ main.onclick = (e) => {
     );
   if (a.startsWith("answer") && s.phase === "question") {
     s.pick = i;
-    if (!i) current().stars.push(banks[s.mode][s.question][0]);
+    if (!i && s.forSlice) current().stars.push(banks[s.mode][s.question][0]);
     s.phase = "result";
   }
   if (a === "next") {
     if (s.phase === "won") return reset();
-    if (s.phase === "setup") s.players.forEach((p, i) => (p.at = i * 3));
+    if (s.phase === "setup") s.players.forEach((p, i) => (p.at = 1 + i * 3));
     if (s.phase === "setup")
       Object.assign(s, {
         turn: 0,
@@ -308,7 +307,7 @@ main.onclick = (e) => {
       });
     else if (current().stars.length === 6) s.phase = "won";
     else {
-      s.turn = (s.turn + 1) % s.players.length;
+      if (s.pick !== 0) s.turn = (s.turn + 1) % s.players.length;
       s.phase = "board";
     }
   }
@@ -323,7 +322,7 @@ lang.onpointerup = lang.onclick = (e) => {
   }
 };
 help.onclick = () => {
-  dialog.innerHTML = `<h2>${t("How to play", "Spielregeln")}</h2><p>${t("Enter 2–6 names. Drag the dots to change turn order. Choose Classic for general knowledge or Lea’s Mode for medicine.", "Gebt 2–6 Namen ein. Zieht an den Punkten, um die Reihenfolge zu ändern. Wählt Klassisch für Allgemeinwissen oder Lea’s Mode für Medizin.")}</p><p>${t("Roll the die. Follow the tracks by tapping a lit space or dragging your piece there. Answer correctly to earn that category’s star. Star spaces give a random missing category. Pass the iPad after every question. First to six stars wins!", "Würfelt und tippt auf ein leuchtendes Feld oder zieht eure Figur dorthin. Richtige Antworten bringen einen Stern der Kategorie. Sternfelder wählen zufällig eine noch fehlende Kategorie. Gebt das iPad nach jeder Frage weiter. Wer zuerst sechs Sterne hat, gewinnt!")}</p><p>${categories().join(" · ")}</p>${button("close", "OK", "primary")}`;
+  dialog.innerHTML = `<h2>${t("How to play", "Spielregeln")}</h2><p>${t("Enter 2–6 names. Drag the dots to change turn order. Choose Classic for general knowledge or Lea’s Mode for medicine.", "Gebt 2–6 Namen ein. Zieht an den Punkten, um die Reihenfolge zu ändern. Wählt Klassisch für Allgemeinwissen oder Lea’s Mode für Medizin.")}</p><p>${t("Roll the die. Follow the tracks by tapping a lit space or dragging your piece there. Only ★ stations award slices. Answer correctly there to collect that color. Any correct answer lets you roll again. After a miss, pass the iPad. Collect all six slices to win!", "Würfelt und tippt auf ein leuchtendes Feld oder zieht eure Figur dorthin. Nur auf ★ gibt es für die richtige Antwort ein Tortenstück der jeweiligen Farbe. Nach jeder richtigen Antwort würfelt ihr erneut. Bei einer falschen Antwort gebt ihr das iPad weiter. Wer zuerst alle sechs Farben hat, gewinnt!")}</p><p>${categories().join(" · ")}</p>${button("close", "OK", "primary")}`;
   dialog.showModal();
 };
 dialog.onclick = (e) => {

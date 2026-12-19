@@ -571,3 +571,35 @@ dialog::backdrop {
   margin-top: 12px;
   gap: 7px;
 }
+.space.station {
+  border-radius: 30%;
+  border: 0.8cqw solid #fff3ac;
+  font-size: 6cqw;
+}
+.pie {
+  position: relative;
+  margin-left: auto;
+  width: 40px;
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid white;
+}
+.pie:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    #29234d 0deg 4deg,
+    transparent 4deg 60deg
+  );
+}
+@media (max-width: 950px) {
+  .score {
+    gap: 6px;
+  }
+  .pie {
+    width: 30px;
+  }
+}
