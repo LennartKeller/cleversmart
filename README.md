@@ -4,7 +4,7 @@
 
 A bilingual pass-and-play trivia game for 2–6 people sharing an iPad. Drag the handles to set turn order, then roll the die and tap a highlighted space or drag your piece there. Confirm the highlighted route. Everyone starts at the center. A ↻ space gives another roll and landing in the center lets you choose a category. Answer correctly at a ★ station to earn its colored slice. Every correct answer earns another roll. Pass the tablet after a miss. After collecting six slices (three in a quick game), land exactly in the center and answer a final question in a category chosen by the other players.
 
-The game includes 1,350 bilingual questions across three modes, including 120 picture questions, with Germany-related topics in every Classic category and difficulty. World Tour covers food, drinks, landmarks, traditions, architecture and everyday culture. All modes include Easy, Medium, Hard and Expert. Tap a player’s icon to change their piece and difficulty. EN and DE switch the entire game, including the current question. Progress and names stay in local storage.
+The game includes 1,590 bilingual questions across three modes, including 120 picture questions, with Germany-related topics in every Classic category and difficulty. World Tour covers food, drinks, landmarks, traditions, architecture and everyday culture. All modes include Easy, Medium, Hard and Expert. Tap a player’s icon to change their piece and difficulty. EN and DE switch the entire game, including the current question. Progress and names stay in local storage.
 
 Open in Safari and use Share → Add to Home Screen. Launch once while online to cache the game for offline use.
 
@@ -47,3 +47,7 @@ Append rows to the relevant bank in public/questions.js. Each row has this forma
 Use the category order in game.js, starting at zero. Built-in difficulty runs from 0 (Easy) to 3 (Expert). Add bilingual explanations under the matching bank and row index in public/notes.js. Archived rows use -1 so older saved games can finish their current question. Supply four choices in matching order with the correct answer first. The game shuffles their positions and cycles each category deck independently. Keep existing row indices stable for saved games.
 
 Nunito is bundled under the SIL Open Font License in public/LICENSE.txt.
+
+## Writing answer choices
+
+Use alternatives from the same field and era, with similar levels of public recognition. If only one name is widely known, put that name in the question and ask about a detail instead. Keep units, grammatical forms and levels of detail consistent in both languages. Check that the question rules out every alternative.
