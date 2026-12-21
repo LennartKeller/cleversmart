@@ -40,7 +40,10 @@ function settings() {
  ${button("close", t("Done", "Fertig"), "primary")}`;
 }
 function profile(p) {
-  return `<h2>${label(p)}</h2><h3>${t("Personal difficulty", "Eigene Schwierigkeit")}</h3>
+  const saved = roster(p)
+    .map(({ v, i }) => button("reuse-" + i, profileName(v), "soft"))
+    .join(" ");
+  return `<h2>${label(p)}</h2>${saved ? "<h3>" + t("Saved names", "Gespeicherte Namen") + "</h3>" + saved : ""}<h3>${t("Personal difficulty", "Eigene Schwierigkeit")}</h3>
  <div class="profiles">${[t("Default", "Standard"), ...levels()].map((l, i) => button("setlevel" + i, l, "", `aria-pressed="${(p.level ?? -1) === i - 1}"`)).join("")}</div>
  <h3>${t("Piece", "Spielfigur")}</h3>
  <div class="faces">${["#", ...faces].map((face, i) => button("face" + i, face, "", `aria-pressed="${(p.face || 0) === i}"`)).join("")}</div>
@@ -145,8 +148,8 @@ function explanation() {
   const text = notes[s.mode][s.question]?.[s.de];
   return text ? `<p class="fact">${escapeText(text)}</p>` : "";
 }
-function picture() {
-  const tile = illustrations[s.mode][s.question];
+function picture(mode = s.mode, index = s.question) {
+  const tile = illustrations[mode][index];
   if (tile === undefined) return "";
   if (tile >= 12) {
     const sheet = tile >= 24 ? "cards3.jpg" : "cards2.jpg";

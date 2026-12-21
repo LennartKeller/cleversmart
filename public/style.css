@@ -1118,3 +1118,70 @@ time {
   box-shadow: inset 0 0 12px #a89cd5;
   backface-visibility: hidden;
 }
+
+dialog:has(.logbook) {
+  width: 540px;
+  max-width: 94vw;
+  max-height: 88svh;
+  overflow: auto;
+}
+.logbook h2 {
+  margin-top: 12px;
+}
+.logbook > .soft {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+  gap: 12px;
+}
+.logbook span {
+  white-space: nowrap;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.metrics div {
+  padding: 12px;
+  background: #efeaff;
+  border-radius: 16px;
+  text-align: center;
+  font-size: 14px;
+}
+.metrics b {
+  display: block;
+  color: #583bd1;
+  font-size: 24px;
+}
+.logbook article {
+  border-top: 1px solid #ded9ef;
+  padding: 10px 0;
+  overflow-wrap: anywhere;
+}
+.logbook small {
+  display: block;
+  color: #615881;
+  margin: 5px 0;
+}
+.logbook .row {
+  justify-content: space-between;
+}
+.setuphead {
+  flex-wrap: wrap;
+}
+.setuphead .row {
+  width: auto;
+  flex: none;
+  white-space: nowrap;
+}
+.setuphead .soft {
+  min-height: 44px;
+}
+.logbook .art {
+  width: 130px;
+  margin: 12px auto;
+}

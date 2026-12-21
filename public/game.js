@@ -50,7 +50,22 @@ const categories = () =>
           "Erdkunde|Geschichte|Kunst & Literatur|Wissen & Natur|Sport & Freizeit|Unterhaltung",
         )
   ).split("|");
-const save = () => localStorage.setItem("clever-v1", JSON.stringify(s));
+let warned = false;
+function save() {
+  try {
+    localStorage.setItem("clever-v1", JSON.stringify(s));
+  } catch {
+    if (!warned) {
+      warned = true;
+      alert(
+        t(
+          "Storage unavailable. Progress may be lost when you close the game.",
+          "Speicher nicht verfügbar. Beim Schließen kann der Spielstand verloren gehen.",
+        ),
+      );
+    }
+  }
+}
 const current = () => s.players[s.turn];
 const avatar = (p) =>
   p.face ? faces[p.face - 1] : `<i style="background:${colors[p.id]}"></i>`;
@@ -74,7 +89,7 @@ function setup() {
     ["🧭", t("Food & travel", "Essen & Reisen")],
   ];
   return `<section class="hero"><h1>Clever<br><em>Smart</em></h1><p>${t("Pass & play trivia", "Quiz zum Weiterreichen")}</p><img src="space.svg" alt=""></section>
-<section class="panel"><div class="setuphead"><h2>${t("New game", "Neues Spiel")}</h2>${button("options", "⚙ " + t("Options", "Optionen"), "soft")}</div>
+<section class="panel"><div class="setuphead"><h2>${t("New game", "Neues Spiel")}</h2><div class="row">${button("library", t("Stats", "Statistik"), "soft")}${button("options", "⚙ " + t("Options", "Optionen"), "soft")}</div></div>
 <div class="row duration">${button("full", t("Full · 6 slices", "Lang · 6 Stücke"), "", `aria-pressed="${!s.quick}"`)}${button("quick", t("Quick · 3 slices", "Kurz · 3 Stücke"), "", `aria-pressed="${!!s.quick}"`)}</div>
 <h3>${t("Game mode", "Spielmodus")}</h3>
 <div class="row">${modes()
@@ -415,7 +430,8 @@ function ask(c) {
   const decks = (s.piles ??= {});
   const history = (s.history ??= {});
   if (!decks[key]?.length) decks[key] = buildDeck(c, level, key);
-  s.question = decks[key].pop();
+  s.question = draw(decks[key]);
+  showCard();
   history[key] = [
     s.question,
     ...(history[key] || []).filter((i) => i !== s.question),
@@ -435,6 +451,7 @@ function answer(i) {
   s.pick = i;
   s.deadline = 0;
   record(p, c, i === 0);
+  answerCard(p, i);
   if (!i && s.forSlice) p.stars.push(c);
   if (!i && (s.forSlice || s.final)) celebrate();
   if (s.sound) tone(!i ? 784 : 164, 0.35);
@@ -458,6 +475,11 @@ main.onclick = (e) => {
   if (!a) return;
   let i = Number(a.slice(-1));
   if (a === "quick" || a === "full") s.quick = a === "quick";
+  if (a === "library") {
+    dialog.innerHTML = statsList();
+    dialog.showModal();
+    return;
+  }
   if (a === "options" || a.startsWith("profile")) {
     editing = s.players[i];
     dialog.innerHTML = a === "options" ? settings() : profile(editing);
@@ -522,6 +544,24 @@ main.onclick = (e) => {
   }
   if (a === "next") {
     if (s.phase === "won") return reset();
+    if (s.phase === "setup") {
+      const duplicate = s.players.findIndex(
+        (p, i) => s.players.findIndex((o) => identity(o) === identity(p)) !== i,
+      );
+      if (duplicate >= 0) {
+        const input = main.querySelectorAll("input")[duplicate];
+        input.setCustomValidity(
+          t(
+            "Please use distinct names for separate histories.",
+            "Bitte verschiedene Namen für getrennte Statistiken verwenden.",
+          ),
+        );
+        input.reportValidity();
+        input.setCustomValidity("");
+        return;
+      }
+      attachProfiles();
+    }
     if (s.phase === "setup")
       s.players.forEach((p) =>
         Object.assign(p, {
@@ -538,8 +578,11 @@ main.onclick = (e) => {
         phase: "board",
         piles: {},
       });
-    else if (s.final && s.pick === 0) s.phase = "won";
-    else {
+    else if (s.final && s.pick === 0) {
+      s.phase = "won";
+      for (const p of s.players) lifetime(p).games++;
+      lifetime(current()).wins++;
+    } else {
       if (s.pick !== 0) s.turn = (s.turn + 1) % s.players.length;
       s.phase = "board";
     }
@@ -562,6 +605,42 @@ help.onclick = () => {
 dialog.onclick = (e) => {
   const a = e.target.closest("button")?.dataset.action;
   if (!a) return;
+  if (a === "library" || a.startsWith("stats-")) {
+    const [, id, page] = a.split("-").map(Number);
+    dialog.innerHTML = a === "library" ? statsList() : statsPage(id, page || 0);
+    dialog.scrollTop = 0;
+    return;
+  }
+  if (a.startsWith("reuse-")) {
+    editing.name = s.people[Number(a.slice(6))].name;
+    dialog.innerHTML = profile(editing);
+    render();
+    return;
+  }
+  if (a.startsWith("forget-")) {
+    const id = Number(a.slice(7));
+    if (
+      confirm(
+        t(
+          "Delete all statistics and question history for ",
+          "Alle Statistiken und Fragen löschen für ",
+        ) +
+          profileName(s.people[id]) +
+          "?",
+      )
+    ) {
+      s.people.splice(id, 1);
+      if (
+        !s.people.some((person) =>
+          Object.keys(person.seen).some((k) => k.includes(":p")),
+        )
+      )
+        delete s.prompts;
+      save();
+      dialog.innerHTML = statsList();
+    }
+    return;
+  }
   if (a === "clearpack") {
     delete s.custom;
     dialog.innerHTML = settings();
@@ -579,6 +658,10 @@ dialog.onclick = (e) => {
   dialog.close();
   if (a === "reset") reset();
 };
+if (!s.people && s.phase !== "setup") {
+  attachProfiles();
+  if (s.phase === "question") showCard();
+}
 bindOptions();
 if (typeof window !== "undefined") {
   document.addEventListener("visibilitychange", syncMusic);

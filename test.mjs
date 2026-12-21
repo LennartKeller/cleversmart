@@ -3,7 +3,7 @@ import { runInNewContext } from "node:vm";
 import assert from "node:assert/strict";
 
 // Exercise the same moves and answer handlers as the UI with controlled die rolls.
-const source = ["questions", "notes", "features", "game"]
+const source = ["questions", "notes", "features", "history", "game"]
   .map((file) => readFileSync("public/" + file + ".js", "utf8"))
   .join("\n");
 runInNewContext(
@@ -54,6 +54,9 @@ assert.equal(s.phase,"choose");
 tap("choose2");tap("answer0");tap("next");
 assert.equal(s.phase,"won");
 assert.equal(new Set(current().stars).size,6);
+assert.equal(lifetime(current()).wins,1);
+assert.equal(lifetime(s.players[0]).games,1);
+assert.equal(lifetime(s.players[0]).wins,0);
 
 reset();
 s.mode=1;
@@ -71,7 +74,10 @@ tap("answer1");
 tap("next");
 ask(1);
 assert.equal(card()[1],0);
+const swapped = lifetime(current()).seen[cardKey(s.question)];
 tap("swap");
+assert.equal(swapped.views,1);
+assert.equal(swapped.answers,0);
 assert.equal(s.phase,"choose");
 tap("choose2");
 assert.equal(card()[0],2);
@@ -128,6 +134,39 @@ tap("next");
 const pic0 = banks[0].findIndex((_, i) => illustrations[0][i] === 12);
 s.question = pic0;
 assert(picture().includes("cards2.jpg"));
+
+// Profiles survive seat changes, language switches and a storage round trip.
+reset();
+s.players[0].name="Jürgen";
+tap("next");
+ask(1);
+const old=s.question;
+const savedId=current().person;
+s=JSON.parse(JSON.stringify(s));
+s.de=1;
+answer(0);
+answer(1);
+const first=lifetime(current()).seen[cardKey(old)];
+assert.equal(first.views,1);
+assert.equal(first.answers,1);
+assert.equal(first.hits,1);
+reset();
+s.players[0].name="Ana";
+s.players[1].name="  JÜRGEN ";
+tap("next");
+assert.equal(s.players[1].person,savedId);
+assert.notEqual(current().person,savedId);
+const fresh=buildDeck(1,s.level,"test").find(i=>i!==old);
+assert.equal(draw([fresh,old]),old);
+s.turn=1;
+assert.equal(draw([fresh,old]),fresh);
+assert(statsPage(savedId).includes(escapeText(card(old)[3])));
+reset();
+s.teams=true;
+tap("next");
+assert.notEqual(s.players[1].person,savedId);
+s.teams=false;
+s.de=0;
 
 // Every playable row must appear exactly once per cycle in its own deck.
 for (const [mode, bank] of banks.entries()) {
