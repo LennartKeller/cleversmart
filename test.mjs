@@ -3,7 +3,7 @@ import { runInNewContext } from "node:vm";
 import assert from "node:assert/strict";
 
 // Exercise the same moves and answer handlers as the UI with controlled die rolls.
-const source = ["questions", "notes", "features", "history", "game"]
+const source = ["questions", "notes", "features", "history", "updates", "game"]
   .map((file) => readFileSync("public/" + file + ".js", "utf8"))
   .join("\n");
 runInNewContext(

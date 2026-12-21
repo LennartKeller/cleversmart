@@ -90,6 +90,7 @@ function setup() {
   ];
   return `<section class="hero"><h1>Clever<br><em>Smart</em></h1><p>${t("Pass & play trivia", "Quiz zum Weiterreichen")}</p><img src="space.svg" alt=""></section>
 <section class="panel"><div class="setuphead"><h2>${t("New game", "Neues Spiel")}</h2><div class="row">${button("library", t("Stats", "Statistik"), "soft")}${button("options", "⚙ " + t("Options", "Optionen"), "soft")}</div></div>
+<div class="updates" role="status">${updatePanel(false)}</div>
 <div class="row duration">${button("full", t("Full · 6 slices", "Lang · 6 Stücke"), "", `aria-pressed="${!s.quick}"`)}${button("quick", t("Quick · 3 slices", "Kurz · 3 Stücke"), "", `aria-pressed="${!!s.quick}"`)}</div>
 <h3>${t("Game mode", "Spielmodus")}</h3>
 <div class="row">${modes()
@@ -473,6 +474,7 @@ main.onclick = (e) => {
   if (busy) return;
   let a = e.target.closest("button")?.dataset.action;
   if (!a) return;
+  if (a === "reload-app") return applyUpdate();
   let i = Number(a.slice(-1));
   if (a === "quick" || a === "full") s.quick = a === "quick";
   if (a === "library") {
@@ -605,6 +607,7 @@ help.onclick = () => {
 dialog.onclick = (e) => {
   const a = e.target.closest("button")?.dataset.action;
   if (!a) return;
+  if (a === "reload-app") return applyUpdate();
   if (a === "library" || a.startsWith("stats-")) {
     const [, id, page] = a.split("-").map(Number);
     dialog.innerHTML = a === "library" ? statsList() : statsPage(id, page || 0);
@@ -641,6 +644,7 @@ dialog.onclick = (e) => {
     }
     return;
   }
+  if (a === "check-app") return checkUpdate();
   if (a === "clearpack") {
     delete s.custom;
     dialog.innerHTML = settings();
@@ -674,4 +678,4 @@ if (typeof window !== "undefined") {
   );
 }
 render();
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js");
+if ("serviceWorker" in navigator) startUpdates();

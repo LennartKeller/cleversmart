@@ -1185,3 +1185,23 @@ dialog:has(.logbook) {
   width: 130px;
   margin: 12px auto;
 }
+.updates:not(:empty) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 12px;
+  background: #e6f9f4;
+  color: #19594c;
+  border-radius: 16px;
+}
+.updates small,
+.updates strong {
+  display: block;
+}
+.updates .soft {
+  background: #fff;
+  min-height: 44px;
+}

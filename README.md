@@ -38,7 +38,7 @@ node test.mjs
 python3 -m http.server 8080 --directory dist
 ```
 
-Open http://localhost:8080/. Rebuild after edits and close existing tabs to activate the updated service worker.
+Open http://localhost:8080/. Rebuild after edits. The app checks for updates on launch and when it returns to the foreground. Use Options to see the build version or check manually. When an update is ready, choose **Reload now** on the setup screen. Active games continue uninterrupted.
 
 The workflow builds on pull requests and publishes main through GitHub Pages. Select GitHub Actions under Settings → Pages.
 

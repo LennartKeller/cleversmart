@@ -81,17 +81,29 @@ for (const [mode, bank] of banks.entries()) {
     }
 }
 for (const sheet of ["cards.png", "cards2.jpg", "cards3.jpg"]) {
-  assert(readFileSync("public/" + sheet).length > 0, "Empty image sheet: " + sheet);
+  assert(
+    readFileSync("public/" + sheet).length > 0,
+    "Empty image sheet: " + sheet,
+  );
 }
 cpSync("public", "dist", { recursive: true });
 const files = readdirSync("public");
 const hash = createHash("sha256");
 for (const f of files) hash.update(f).update(readFileSync("public/" + f));
+hash.update(readFileSync(new URL(import.meta.url)));
+const version = hash.digest("hex").slice(0, 10);
+writeFileSync(
+  "dist/index.html",
+  readFileSync("public/index.html", "utf8").replace("__VERSION__", version),
+);
 writeFileSync(
   "dist/sw.js",
   `
-const prefix='cleversmart-',cache=prefix+'${hash.digest("hex")}'
-self.oninstall=e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(['./',...${JSON.stringify(files)}])))
+const prefix='cleversmart-',cache=prefix+'${version}'
+self.onmessage=e=>{
+ if(e.data==='activate-update')e.waitUntil(self.skipWaiting())
+}
+self.oninstall=e=>e.waitUntil(caches.open(cache).then(c=>c.addAll(['./',...${JSON.stringify(files)}].map(path=>new Request(path,{cache:"reload"})))))
 self.onactivate=e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(prefix)&&k!==cache).map(k=>caches.delete(k)))).then(()=>clients.claim()))
 self.onfetch=e=>{
  if(e.request.method==='GET'&&e.request.url.startsWith(self.registration.scope))

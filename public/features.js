@@ -26,6 +26,7 @@ const enabled = (key, title) =>
 function settings() {
   return `<h2>${t("Game options", "Spieloptionen")}</h2>
  <div class="options">
+ <div class="updates" role="status">${updatePanel(true)}</div>
  ${enabled("quick", t("Quick game · 3 slices", "Kurzspiel · 3 Stücke"))}
  ${enabled("teams", t("Teams · share a piece", "Teams · gemeinsame Figur"))}
  ${enabled("jokers", t("50:50, reroll and category swap", "50:50, Neuwurf und Kategoriewechsel"))}
