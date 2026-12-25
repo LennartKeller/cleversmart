@@ -11,19 +11,26 @@ const { notes, illustrations, germanCards } = runInNewContext(
 );
 const normalize = (text) =>
   text.normalize("NFC").trim().replace(/\s+/gu, " ").toLowerCase();
+const prompts = [new Set(), new Set()];
+const explanations = [new Set(), new Set()];
 assert.equal(banks.length, 3);
 for (const [mode, bank] of banks.entries()) {
-  const prompts = [new Set(), new Set()];
-  const counts = Array.from({ length: 6 }, () => [0, 0, 0, 0]);
+  const decks = Array.from({ length: 6 }, () =>
+    Array.from({ length: 4 }, () => []),
+  );
+  let playable = 0;
   for (const [index, row] of bank.entries()) {
     const where = "Bank " + mode + ", row " + index;
     assert.equal(row.length, 6, where);
     const [category, difficulty] = row;
-    assert(Number.isInteger(category) && category >= 0 && category < 6, where);
+    assert(
+      Number.isInteger(category) && category >= 0 && category < decks.length,
+      where,
+    );
     assert(
       Number.isInteger(difficulty) &&
         difficulty >= -1 &&
-        difficulty < counts[category].length,
+        difficulty < decks[category].length,
       where,
     );
     if (difficulty >= 0) {
@@ -33,8 +40,14 @@ for (const [mode, bank] of banks.entries()) {
           fact.every((x) => typeof x === "string" && x.trim()),
         where + " needs two explanations",
       );
+      for (const [language, text] of fact.entries()) {
+        const key = normalize(text);
+        assert(!explanations[language].has(key), where + " repeats " + text);
+        explanations[language].add(key);
+      }
+      decks[category][difficulty].push(index);
+      playable++;
     }
-    if (difficulty >= 0) counts[category][difficulty]++;
     for (const language of [0, 1]) {
       const question = row[2 + language],
         choices = row[4 + language];
@@ -52,23 +65,15 @@ for (const [mode, bank] of banks.entries()) {
       );
     }
   }
-  assert(
-    counts.flat().every((n) => n > 0),
-    "Missing deck in bank " + mode,
-  );
-  console.log(
-    "Bank",
-    mode,
-    "playable questions:",
-    counts.flat().reduce((a, b) => a + b, 0),
-  );
-}
-for (const [mode, bank] of banks.entries()) {
-  for (let c = 0; c < 6; c++)
-    for (let d = 0; d < 4; d++) {
-      const matches = bank.flatMap(([cat, level], i) =>
-        cat === c && level === d ? [i] : [],
-      );
+  for (const [c, levels] of decks.entries()) {
+    for (const [d, matches] of levels.entries()) {
+      const deck = `Bank ${mode}, category ${c}, level ${d}`;
+      assert(matches.length >= 84, deck + " needs at least 84 questions");
+      if (mode === 0)
+        assert(
+          matches.filter((i) => germanCards.has(i)).length >= 30,
+          deck + " needs at least 30 Germany questions",
+        );
       if (mode < 2) {
         assert(matches.some((i) => illustrations[mode][i] === mode * 6 + c));
         assert(
@@ -77,8 +82,9 @@ for (const [mode, bank] of banks.entries()) {
       } else {
         assert(matches.some((i) => illustrations[mode][i] === 24 + c));
       }
-      if (!mode) assert(matches.some((i) => germanCards.has(i)));
     }
+  }
+  console.log("Bank", mode, "playable questions:", playable);
 }
 for (const sheet of ["cards.png", "cards2.jpg", "cards3.jpg"]) {
   assert(

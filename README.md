@@ -4,7 +4,9 @@
 
 A bilingual pass-and-play trivia game for 2–6 people sharing an iPad. Drag the handles to set turn order, then roll the die and tap a highlighted space or drag your piece there. Confirm the highlighted route. Everyone starts at the center. A ↻ space gives another roll and landing in the center lets you choose a category. Answer correctly at a ★ station to earn its colored slice. Every correct answer earns another roll. Pass the tablet after a miss. After collecting six slices (three in a quick game), land exactly in the center and answer a final question in a category chosen by the other players.
 
-The game includes 3,708 bilingual questions across three modes, including 120 picture questions. Each category has at least 45 questions at each difficulty. Classic includes 552 Germany-related questions. World Tour covers food, drinks, landmarks, traditions, architecture and everyday culture. All modes include Easy, Medium, Hard and Expert. Tap a player’s icon to change their piece and difficulty. EN and DE switch the entire game, including the current question. Progress and names stay in local storage.
+The game has 6,048 bilingual questions, including 120 picture questions. Classic, medicine and World Tour each have 2,016 questions. In every mode, each of the six categories has 84 questions at each difficulty (Easy, Medium, Hard and Expert). Classic’s Germany-only filter selects 720 of its questions, 30 per category and difficulty. World Tour covers food, drinks, landmarks, traditions, architecture and everyday culture.
+
+Tap a player’s icon to change their piece and difficulty. EN and DE switch the entire game, including the current question and its explanation. Progress and names stay in local storage.
 
 Open in Safari and use Share → Add to Home Screen. Launch once while online to cache the game for offline use.
 
@@ -12,7 +14,7 @@ Open in Safari and use Share → Add to Home Screen. Launch once while online to
 
 Open **Stats** on the setup screen for wins, completed games, accuracy, best streak and each player's questions. A new group can enter fresh names without losing anyone’s history. Returning players can tap a piece to reuse a saved name or type the same name in any seat. Capitalization and extra spaces do not matter. Blank names reuse the numbered seat’s history. Teams have separate records.
 
-The shared deck favors questions the current player hasn't seen. Swapping a question counts as a view. Timeouts count as incorrect answers. Answers are saved even when a game ends early. History starts with this update and stays in this browser or installed app. Anyone sharing it can view or clear a record. Clearing site data removes all records. History includes the prompts of imported cards even after removing a pack.
+The shared deck favors questions the current player hasn't seen. Swapping a question counts as a view. Timeouts count as incorrect answers. Answers are saved even when a game ends early. History stays in this browser or installed app across updates. Anyone sharing it can view or clear a record. Clearing site data removes all records. History includes the prompts of imported cards even after removing a pack.
 
 ## Options
 
@@ -54,6 +56,8 @@ Use the category order in game.js, starting at zero. Built-in difficulty runs fr
 
 Nunito is bundled under the SIL Open Font License in public/LICENSE.txt.
 
-## Writing answer choices
+## Writing questions
+
+Check for the same fact across all modes, including questions that ask it in reverse. Write the prompt, choices and explanation in both languages. Give the same clues in each language and add a useful fact to the explanation. Keep Easy approachable without specialist training, including in medicine. Save technical detail for Hard and Expert.
 
 Use alternatives from the same field and era, with similar levels of public recognition. If only one name is widely known, put that name in the question and ask about a detail instead. Keep units, grammatical forms and levels of detail consistent in both languages. Check that the question rules out every alternative.

@@ -953,6 +953,7 @@ dialog:has(.faces) {
 }
 .fact {
   margin: 12px 0;
+  overflow-wrap: anywhere;
   font-size: 17px;
   font-weight: 700;
   line-height: 1.4;
