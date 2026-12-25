@@ -4,13 +4,13 @@
 
 A bilingual pass-and-play trivia game for 2–6 people sharing an iPad. Drag the handles to set turn order, then roll the die and tap a highlighted space or drag your piece there. Confirm the highlighted route. Everyone starts at the center. A ↻ space gives another roll and landing in the center lets you choose a category. Answer correctly at a ★ station to earn its colored slice. Every correct answer earns another roll. Pass the tablet after a miss. After collecting six slices (three in a quick game), land exactly in the center and answer a final question in a category chosen by the other players.
 
-The game includes 1,734 bilingual questions across three modes, including 120 picture questions, with Germany-related topics in every Classic category and difficulty. World Tour covers food, drinks, landmarks, traditions, architecture and everyday culture. All modes include Easy, Medium, Hard and Expert. Tap a player’s icon to change their piece and difficulty. EN and DE switch the entire game, including the current question. Progress and names stay in local storage.
+The game includes 3,708 bilingual questions across three modes, including 120 picture questions. Each category has at least 45 questions at each difficulty. Classic includes 552 Germany-related questions. World Tour covers food, drinks, landmarks, traditions, architecture and everyday culture. All modes include Easy, Medium, Hard and Expert. Tap a player’s icon to change their piece and difficulty. EN and DE switch the entire game, including the current question. Progress and names stay in local storage.
 
 Open in Safari and use Share → Add to Home Screen. Launch once while online to cache the game for offline use.
 
 ## Player history
 
-Open **Stats** on the setup screen for wins, completed games, accuracy, best streak and each player's questions. Tap a piece to reuse a saved name or type the same name again. Capitalization and extra spaces do not matter. Blank names track numbered seats. Teams have separate records.
+Open **Stats** on the setup screen for wins, completed games, accuracy, best streak and each player's questions. A new group can enter fresh names without losing anyone’s history. Returning players can tap a piece to reuse a saved name or type the same name in any seat. Capitalization and extra spaces do not matter. Blank names reuse the numbered seat’s history. Teams have separate records.
 
 The shared deck favors questions the current player hasn't seen. Swapping a question counts as a view. Timeouts count as incorrect answers. Answers are saved even when a game ends early. History starts with this update and stays in this browser or installed app. Anyone sharing it can view or clear a record. Clearing site data removes all records. History includes the prompts of imported cards even after removing a pack.
 

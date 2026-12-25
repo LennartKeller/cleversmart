@@ -1033,6 +1033,10 @@ time {
   .level {
     font-size: 13px;
   }
+  .level small {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
   .duration button,
   .soft {
     font-size: 13px;
@@ -1174,11 +1178,12 @@ dialog:has(.logbook) {
   flex-wrap: wrap;
 }
 .setuphead .row {
-  width: auto;
-  flex: none;
+  flex-wrap: wrap;
   white-space: nowrap;
 }
 .setuphead .soft {
+  flex: none;
+  padding-inline: 10px;
   min-height: 44px;
 }
 .logbook .art {

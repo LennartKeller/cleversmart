@@ -105,7 +105,9 @@ s.germany=true;
 tap("next");
 for(let c=0;c<6;c++)for(let d=0;d<4;d++){
  const ids=buildDeck(c,d,'test');
- assert(ids.length>0&&ids.every(i=>germanCards.has(i)));
+ const expected = [...germanCards].filter(i => banks[0][i][0] === c && banks[0][i][1] === d);
+ assert.equal(ids.length, expected.length);
+ assert.deepEqual(new Set(ids), new Set(expected));
 }
 s.germany=false;
 
@@ -138,6 +140,7 @@ assert(picture().includes("cards2.jpg"));
 // Profiles survive seat changes, language switches and a storage round trip.
 reset();
 s.players[0].name="Jürgen";
+s.players[1].name="Mia";
 tap("next");
 ask(1);
 const old=s.question;
@@ -150,10 +153,36 @@ const first=lifetime(current()).seen[cardKey(old)];
 assert.equal(first.views,1);
 assert.equal(first.answers,1);
 assert.equal(first.hits,1);
+
+// A completely different group can finish a game without changing either profile.
+const originals = s.players.map(lifetime);
+const originalStats = JSON.stringify(originals);
 reset();
 s.players[0].name="Ana";
+s.players[1].name="Kai";
+tap("next");
+for (const person of s.players.map(lifetime)) {
+  assert.equal(person.games, 0);
+  assert.equal(person.wins, 0);
+  assert.equal(person.best, 0);
+  assert.equal(Object.keys(person.seen).length, 0);
+}
+s.final = true;
+ask(1);
+tap("answer0");
+tap("next");
+assert.equal(s.phase, "won");
+const winner = current().person;
+tap("next");
+s = JSON.parse(JSON.stringify(s));
+assert(statsList().includes("Jürgen"));
+assert(statsList().includes("Ana"));
+s.players[0].name="Mia";
 s.players[1].name="  JÜRGEN ";
 tap("next");
+assert.equal(JSON.stringify(s.players.map(lifetime).reverse()), originalStats);
+assert.equal(s.people[winner].wins, 1);
+assert.equal(s.people[winner].games, 1);
 assert.equal(s.players[1].person,savedId);
 assert.notEqual(current().person,savedId);
 const fresh=buildDeck(1,s.level,"test").find(i=>i!==old);

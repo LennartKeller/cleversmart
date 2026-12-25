@@ -83,7 +83,7 @@ function setup() {
       "🌍",
       s.germany
         ? t("Germany", "Deutschland")
-        : t("General trivia", "Allgemeinwissen"),
+        : t("General trivia", "Allgemein&shy;wissen"),
     ],
     ["🩺", t("Medicine", "Medizin")],
     ["🧭", t("Food & travel", "Essen & Reisen")],
